@@ -163,8 +163,8 @@ const I18N = {
     importReplaceBtn: 'Thay thế toàn bộ',
     importMergeBtn: 'Gộp thêm (An toàn)',
     importStatsTemplate: '{snippets} mẫu gõ tắt ({favs} yêu thích) • {folders} nhóm (Hiện có: {current} mẫu)',
-    importSettingsInfoTemplate: 'Cài đặt trong file: Ngôn ngữ {lang} • Giao diện {theme}',
-    importApplySettingsLabel: 'Áp dụng cài đặt Ngôn ngữ & Giao diện (Sáng/Tối) từ file',
+    importSettingsInfoTemplate: 'Cài đặt trong file: {lang} • {theme} • Màu {accent} • {trigger}',
+    importApplySettingsLabel: 'Áp dụng toàn bộ Cài đặt (Ngôn ngữ, Sáng/Tối, Màu chủ đạo, Bung chữ & Biến) từ file',
     importMergeSuccess: 'Đã gộp thêm {added} mẫu mới (bỏ qua {skipped} mẫu trùng cú pháp/tiêu đề).',
     importReplaceSuccess: 'Đã thay thế toàn bộ bằng {count} mẫu từ file JSON!',
     helpBtnTitle: 'Hướng dẫn sử dụng',
@@ -362,8 +362,8 @@ const I18N = {
     importReplaceBtn: 'Replace All',
     importMergeBtn: 'Merge (Safe)',
     importStatsTemplate: '{snippets} snippets ({favs} favorites) • {folders} groups (Current: {current} snippets)',
-    importSettingsInfoTemplate: 'Settings in file: Language {lang} • Theme {theme}',
-    importApplySettingsLabel: 'Apply Language & Theme (Light/Dark/Auto) settings from file',
+    importSettingsInfoTemplate: 'Settings in file: {lang} • {theme} • {accent} • {trigger}',
+    importApplySettingsLabel: 'Apply all Settings (Language, Theme, Accent, Trigger & Variables) from file',
     importMergeSuccess: 'Merged {added} new snippet(s) ({skipped} duplicate(s) skipped).',
     importReplaceSuccess: 'Replaced all data with {count} snippet(s) from JSON!',
     helpBtnTitle: 'User Guide',
@@ -3145,6 +3145,18 @@ function formatThemeLabel(mode) {
   return t('themeAuto');
 }
 
+function formatAccentLabel(accent) {
+  const map = {
+    orange: 'accentOrange',
+    green: 'accentGreen',
+    yellow: 'accentYellow',
+    blue: 'accentBlue',
+    red: 'accentRed',
+    black: 'accentBlack'
+  };
+  return t(map[accent] || 'accentYellow');
+}
+
 function openImportConfirmModal(fileName, parsed) {
   pendingImportPayload = parsed;
   const favCount = parsed.snippets.filter(s => Boolean(s && s.is_favorite)).length;
@@ -3159,9 +3171,15 @@ function openImportConfirmModal(fileName, parsed) {
   if (hasSettings) {
     const langLabel = (parsed.settings.language || currentLang).toUpperCase();
     const themeLabel = formatThemeLabel(parsed.settings.theme_mode || currentThemeMode);
+    const accentLabel = formatAccentLabel(parsed.settings.accent_color || currentAccentColor);
+    const triggerLabel = (parsed.settings.expand_trigger || currentExpandTrigger) === 'instant'
+      ? t('triggerInstant')
+      : t('triggerSpace');
     importFileSettingsInfoEl.textContent = t('importSettingsInfoTemplate')
       .replace('{lang}', langLabel)
-      .replace('{theme}', themeLabel);
+      .replace('{theme}', themeLabel)
+      .replace('{accent}', accentLabel)
+      .replace('{trigger}', triggerLabel);
     importApplySettingsWrap.classList.add('show');
     importApplySettingsCheck.checked = true;
   } else {
@@ -3243,6 +3261,7 @@ document.getElementById('importMergeBtn').onclick = async () => {
       f => f.name.trim().toLowerCase() === incFolder.name.trim().toLowerCase()
     );
     if (existing) {
+      if (!existing.color && incFolder.color) existing.color = incFolder.color;
       folderIdMap.set(incFolder.id, existing.id);
     } else {
       const newId = state.folders.some(f => f.id === incFolder.id) ? uuid() : (incFolder.id || uuid());
