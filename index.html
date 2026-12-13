@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlashFastKey — Text Expander & Prompt Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&subset=vietnamese&display=swap" rel="stylesheet" />
+  <meta name="description" content="SlashFastKey: ứng dụng gõ tắt (text expander) và quản lý AI prompt bằng cú pháp /, hỗ trợ biến tự động {{date}}, {{time}}, {{clipboard}}, {{input:...}}, lồng snippet, phân nhóm, sắp xếp cột, kéo thả xuất/nhập JSON và đồng bộ tài khoản." />
+  <link rel="icon" type="image/png" href="icons/icon-48.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- LEFT COLUMN: SIDEBAR + FULL REORDERABLE SNIPPET LIST -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+              <path d="M15.8 4.2L8.2 19.8" stroke="#111111" stroke-width="3.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>SlashFastKey</span>
+        </div>
+        <span class="brand-tagline" id="envTagline">local-first</span>
+      </div>
+
+      <!-- Search + New Snippet Button -->
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <input type="text" id="searchInput" class="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm snippet..." />
+          <span class="kbd-hint">Ctrl+K</span>
+        </div>
+        <button class="btn btn-primary" id="newSnippetBtn" data-i18n="newBtn">+ Mới</button>
+      </div>
+
+      <!-- IN-APP FEATURE SUMMARY (discoverable via search & quick guide) -->
+      <div class="app-summary-card" id="appSummaryCard" data-keywords="go tat text expander ai prompt bien tu dong date time clipboard input long snippet nhom sap xep sort keo tha json export import sang toi auto vi en">
+        <div class="app-summary-top">
+          <span class="app-summary-badge" data-i18n="summaryBadge">Tóm tắt chức năng</span>
+          <button type="button" class="app-summary-link" id="openGuideFromSummaryBtn" data-i18n="summaryGuideLink">Hướng dẫn →</button>
+        </div>
+        <div class="app-summary-text" data-i18n="summaryText">Gõ tắt cú pháp / + Space, chèn biến tự động ({) & lồng mẫu (/), phân nhóm, sắp xếp cột, xuất/nhập JSON có gộp hoặc thay thế.</div>
+      </div>
+
+      <!-- Compact Filter Bar (All / Favorites / Group Dropdown with Add New) -->
+      <div class="filter-bar">
+        <button class="filter-pill active" id="filterAllBtn" data-filter="all">
+          <span data-i18n="allShort">Tất cả</span> (<span id="countAll">0</span>)
+        </button>
+        <button class="filter-pill" id="filterFavBtn" data-filter="favorites">
+          <svg class="ui-icon ui-icon-sm fav-star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+          (<span id="countFav">0</span>)
+        </button>
+        <select id="folderFilterSelect" class="folder-filter-select"></select>
+      </div>
+
+      <!-- Clickable Sortable Column Headers: Group | Title | Shortcut -->
+      <div class="list-col-headers">
+        <span></span>
+        <button type="button" class="col-sort-btn" data-sort="group" data-i18n-title="sortTitle" title="Sắp xếp">
+          <span data-i18n="colGroup">Nhóm</span><span class="sort-icon"></span>
+        </button>
+        <button type="button" class="col-sort-btn" data-sort="title" data-i18n-title="sortTitle" title="Sắp xếp">
+          <span data-i18n="colTitle">Tiêu đề</span><span class="sort-icon"></span>
+        </button>
+        <button type="button" class="col-sort-btn align-right" data-sort="shortcut" data-i18n-title="sortTitle" title="Sắp xếp">
+          <span data-i18n="colShortcut">Cú pháp</span><span class="sort-icon"></span>
+        </button>
+      </div>
+
+      <!-- FULL SNIPPET LIST (DRAGGABLE TO REORDER) -->
+      <div class="snippet-list" id="snippetList"></div>
+
+      <!-- BACKUP FOOTER -->
+      <div class="sidebar-footer">
+        <div class="footer-io">
+          <button class="btn" id="exportBtn" style="flex: 1; justify-content: center;" data-i18n="exportBtn">Export JSON</button>
+          <button class="btn" id="importBtn" style="flex: 1; justify-content: center;" data-i18n="importBtn">Import</button>
+          <input type="file" id="importFile" accept=".json" style="display: none;" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT COLUMN: EDITOR + LIVE SANDBOX -->
+    <main class="editor-col">
+      <div class="editor-topbar">
+        <div class="topbar-left">
+          <button class="btn btn-icon" id="toggleSidebarBtn" title="Sidebar" aria-label="Toggle sidebar">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="save-status" id="saveStatus">Đã lưu</span>
+          <span class="sync-pill" id="syncBadge">Local</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="expander-toggle" id="expanderToggleBtn" aria-pressed="true">
+            <span id="expanderToggleIcon" aria-hidden="true"></span>
+            <span id="expanderToggleLabel">Gõ tắt: Bật</span>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </button>
+          <!-- Custom Jellykit Theme Dropdown: Light / Dark / Auto -->
+          <div class="jk-dropdown" id="themeDropdown" data-dropdown-type="theme">
+            <button type="button" class="jk-dropdown-btn" id="themeDropdownBtn" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="settingThemeLabel" title="Chế độ sáng / tối">
+              <span class="jk-dd-icon" id="themeSelectIcon" aria-hidden="true"></span>
+              <span class="jk-dd-label" id="themeSelectLabel">Tự động</span>
+              <span class="jk-dd-caret" aria-hidden="true">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="jk-dropdown-menu" role="listbox" aria-label="Theme">
+              <button type="button" class="jk-dropdown-item" role="option" data-value="light">
+                <span class="jk-dd-item-left">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                  <span data-i18n="themeLight">Sáng</span>
+                </span>
+                <span class="jk-dd-check" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="jk-dropdown-item" role="option" data-value="dark">
+                <span class="jk-dd-item-left">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <span data-i18n="themeDark">Tối</span>
+                </span>
+                <span class="jk-dd-check" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="jk-dropdown-item" role="option" data-value="auto">
+                <span class="jk-dd-item-left">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  <span data-i18n="themeAuto">Tự động</span>
+                </span>
+                <span class="jk-dd-check" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Jellykit Language Dropdown -->
+          <div class="jk-dropdown" id="langDropdown" data-dropdown-type="lang">
+            <button type="button" class="jk-dropdown-btn" id="langDropdownBtn" aria-haspopup="listbox" aria-expanded="false" data-i18n-title="settingLanguageLabel" title="Ngôn ngữ">
+              <span class="jk-dd-icon" aria-hidden="true">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </span>
+              <span class="jk-dd-label" id="langSelectLabel">VI</span>
+              <span class="jk-dd-caret" aria-hidden="true">
+                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div class="jk-dropdown-menu" role="listbox" aria-label="Language">
+              <button type="button" class="jk-dropdown-item" role="option" data-value="vi">
+                <span class="jk-dd-item-left">
+                  <span class="jk-dd-code">VI</span>
+                  <span>Tiếng Việt</span>
+                </span>
+                <span class="jk-dd-check" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="jk-dropdown-item" role="option" data-value="en">
+                <span class="jk-dd-item-left">
+                  <span class="jk-dd-code">EN</span>
+                  <span>English</span>
+                </span>
+                <span class="jk-dd-check" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="btn-settings" id="settingsBtn" data-i18n-title="settingsBtnTitle" title="Cài đặt" aria-label="Settings">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="btn-help" id="helpBtn" data-i18n-title="helpBtnTitle" title="Hướng dẫn sử dụng" aria-label="Help">?</button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <div id="accountContainer"></div>
+        </div>
+      </div>
+
+      <!-- GUEST MODE WARNING BANNER (shown on Web when not logged in; hidden automatically when Chrome Sync is active) -->
+      <div class="guest-banner" id="guestBanner" role="status">
+        <div class="guest-banner-text">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span data-i18n="guestBannerText">Bạn đang dùng không cần đăng nhập — dữ liệu chỉ lưu trên trình duyệt này và có thể bị mất nếu xóa cache. Hãy xuất file JSON hoặc đăng nhập Google để bảo vệ dữ liệu.</span>
+        </div>
+        <div class="guest-banner-actions">
+          <button type="button" class="btn guest-banner-btn" id="bannerExportBtn">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span data-i18n="bannerExportBtn">Lưu JSON</span>
+          </button>
+          <button type="button" class="btn btn-primary guest-banner-btn" id="bannerLoginBtn" data-i18n="signInGoogle">Đăng nhập Google</button>
+          <button type="button" class="btn btn-icon guest-banner-btn" id="bannerDismissBtn" aria-label="Dismiss" data-i18n-title="dismissTempTitle" title="Ẩn tạm thời">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-body" id="editorBody">
+        <div class="title-row">
+          <input type="text" id="editTitle" class="title-input" data-i18n-placeholder="titlePlaceholder" placeholder="Tiêu đề snippet hoặc prompt..." />
+          <div class="snippet-actions">
+            <button class="btn btn-icon" id="favBtn" data-i18n-title="favoriteBtnTitle" title="Yêu thích" aria-label="Favorite"></button>
+            <button class="btn" id="copyBtn"></button>
+            <button class="btn btn-danger" id="deleteBtn" data-i18n="deleteBtn">Xóa</button>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-field">
+            <span data-i18n="shortcutLabel">Mã gõ tắt:</span>
+            <input type="text" id="editShortcut" class="shortcut-input" data-i18n-placeholder="shortcutPlaceholder" placeholder="/viettat" />
+          </div>
+          <div class="meta-field">
+            <span data-i18n="folderLabel">Nhóm:</span>
+            <select id="editFolder" class="folder-select"></select>
+          </div>
+        </div>
+
+        <div class="editor-box">
+          <!-- RICH TEXT FORMATTING TOOLBAR -->
+          <div class="format-toolbar" id="formatToolbar" role="toolbar" aria-label="Text formatting">
+            <button type="button" class="fmt-btn" data-cmd="undo" data-i18n-title="fmtUndo" title="Hoàn tác (Ctrl+Z)" aria-label="Undo">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="redo" data-i18n-title="fmtRedo" title="Làm lại (Ctrl+Y)" aria-label="Redo">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <button type="button" class="fmt-btn" data-cmd="bold" data-i18n-title="fmtBold" title="In đậm (Ctrl+B)" aria-label="Bold">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="italic" data-i18n-title="fmtItalic" title="In nghiêng (Ctrl+I)" aria-label="Italic">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="underline" data-i18n-title="fmtUnderline" title="Gạch chân (Ctrl+U)" aria-label="Underline">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="strikeThrough" data-i18n-title="fmtStrike" title="Gạch ngang" aria-label="Strikethrough">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="highlight" data-i18n-title="fmtHighlight" title="Tô sáng (Highlight)" aria-label="Highlight">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="inlineCode" data-i18n-title="fmtCode" title="Mã ngắn (Inline code)" aria-label="Inline code">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <button type="button" class="fmt-btn" data-cmd="insertUnorderedList" data-i18n-title="fmtBulletList" title="Danh sách chấm (Bullets)" aria-label="Bulleted list">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1.2" fill="currentColor"/><circle cx="3.5" cy="12" r="1.2" fill="currentColor"/><circle cx="3.5" cy="18" r="1.2" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="insertOrderedList" data-i18n-title="fmtNumberList" title="Danh sách đánh số (1. 2. 3.)" aria-label="Numbered list">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="blockquote" data-i18n-title="fmtQuote" title="Trích dẫn (Quote)" aria-label="Quote">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3z"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="heading" data-i18n-title="fmtHeading" title="Tiêu đề mục (Heading)" aria-label="Heading">
+              <span class="fmt-text-icon">H</span>
+            </button>
+
+            <span class="fmt-sep" aria-hidden="true"></span>
+
+            <button type="button" class="fmt-btn" data-cmd="createLink" data-i18n-title="fmtLink" title="Chèn liên kết (Link)" aria-label="Insert link">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+            <button type="button" class="fmt-btn" data-cmd="removeFormat" data-i18n-title="fmtClear" title="Xóa định dạng" aria-label="Clear formatting">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            </button>
+          </div>
+
+          <div class="content-stage">
+            <div id="editContent" class="rich-editor" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-i18n-placeholder="contentPlaceholder" data-placeholder="Nhập nội dung tin nhắn mẫu hoặc AI prompt ở đây..."></div>
+          </div>
+          <div class="var-toolbar">
+            <div class="var-toolbar-left">
+              <span class="var-toolbar-label" data-i18n="insertVarLabel">Chèn biến động:</span>
+              <button type="button" class="var-chip" data-var="{{clipboard}}">+ {{clipboard}}</button>
+              <button type="button" class="var-chip" data-var="{{date}}">+ {{date}}</button>
+              <button type="button" class="var-chip" data-var="{{time}}">+ {{time}}</button>
+              <button type="button" class="var-chip" data-var="{{input:Variable}}">+ {{input:...}}</button>
+            </div>
+            <div class="editor-trigger-hint">
+              <span><span class="trigger-key">{</span> <span data-i18n="hintVar">Biến</span></span>
+              <span>•</span>
+              <span><span class="trigger-key">/</span> <span data-i18n="hintSnippet">Chèn snippet</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JELLYKIT-INSPIRED QUICK SHORTCUT LAUNCH STRIP -->
+      <div class="quick-launch-strip" id="quickLaunchStrip" aria-label="Quick shortcuts"></div>
+
+      <!-- LIVE TEST SANDBOX -->
+      <div class="sandbox-panel">
+        <div class="sandbox-header">
+          <div class="sandbox-title">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span data-i18n="sandboxTitle">Ô gõ thử nhanh</span>
+            <span class="sandbox-paused-badge" id="sandboxPausedBadge" data-i18n="sandboxPaused">Đang tạm dừng</span>
+            <span class="sandbox-hint" data-i18n="sandboxHint">Thử gõ mã viết tắt (vd: /tomtat) rồi nhấn Space</span>
+          </div>
+          <button class="btn" id="clearSandboxBtn" style="padding: 3px 9px; font-size: 11px;" data-i18n="clearBtn">Xóa trắng</button>
+        </div>
+        <div id="sandboxInput" class="sandbox-input rich-sandbox" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-i18n-placeholder="sandboxPlaceholder" data-placeholder="Gõ thử /tomtat hoặc /mail rồi bấm phím Cách (Space) để xem văn bản tự bung ra..."></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FULL-SCREEN JSON DRAG & DROP IMPORT OVERLAY -->
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-box">
+      <div class="drop-overlay-icon">
+        <svg class="ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <div class="drop-overlay-title" data-i18n="dropJsonTitle">Thả file JSON vào đây để nhập</div>
+      <div class="drop-overlay-sub" data-i18n="dropJsonSub">Hỗ trợ file sao lưu .json đã xuất từ SlashFastKey</div>
+    </div>
+  </div>
+
+  <!-- HOVER PREVIEW TOOLTIP -->
+  <div class="hover-preview" id="hoverPreview" aria-hidden="true"></div>
+
+  <!-- FLOATING AUTOCOMPLETE POPUP ({ for variables, / for nested snippets) -->
+  <div class="ac-popup" id="acPopup" role="listbox"></div>
+
+  <!-- MODAL 1: DYNAMIC {{input:...}} VARIABLES -->
+  <div class="modal-backdrop" id="varModal">
+    <div class="modal">
+      <div class="modal-title" data-i18n="varModalTitle">Điền thông tin biến động</div>
+      <div id="varModalFields"></div>
+      <div class="modal-actions">
+        <button class="btn" id="varModalCancel" data-i18n="cancelBtn">Hủy</button>
+        <button class="btn btn-primary" id="varModalConfirm" data-i18n="insertBtn">Chèn nội dung</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SIMPLIFIED 1-CLICK GOOGLE LOGIN & SYNC -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-title" data-i18n="authModalTitle">Đăng nhập & Đồng bộ</div>
+      <div class="modal-desc" data-i18n="authModalDesc">
+        Đăng nhập nhanh bằng Google chỉ với 1 chạm để đồng bộ toàn bộ mẫu gõ tắt giữa Chrome Extension, Web và Desktop.
+      </div>
+
+      <div class="auth-status-card" id="authStatusCard" style="display: none;"></div>
+
+      <button type="button" class="btn btn-primary btn-google-hero" id="googleOAuthBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        </svg>
+        <span data-i18n="googleOAuthBtn">Tiếp tục với Google</span>
+      </button>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="authExportFallbackBtn" data-i18n="exportBtn">Xuất file JSON</button>
+        <button type="button" class="btn" id="authModalCancel" data-i18n="cancelBtn">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: IMPORT JSON CONFIRMATION & WARNING -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-title" data-i18n="importModalTitle">Xác nhận nhập file JSON</div>
+      <div class="modal-desc" data-i18n="importModalDesc">Chọn cách xử lý dữ liệu từ file sao lưu vừa chọn:</div>
+
+      <div class="import-summary-card">
+        <div class="import-summary-file" id="importFileName">file.json</div>
+        <div id="importFileStats">0 mẫu gõ tắt • 0 nhóm</div>
+        <div id="importFileSettingsInfo" style="font-size: 11.5px; color: var(--text-muted);"></div>
+      </div>
+
+      <label class="import-settings-opt" id="importApplySettingsWrap">
+        <input type="checkbox" id="importApplySettingsCheck" checked />
+        <span data-i18n="importApplySettingsLabel">Áp dụng cài đặt Ngôn ngữ & Giao diện (Sáng/Tối) từ file</span>
+      </label>
+
+      <div class="import-warning-box" id="importWarningText" data-i18n="importWarningText">
+        Cảnh báo: Nếu chọn "Thay thế toàn bộ", tất cả nhóm và mẫu gõ tắt hiện có trong tài khoản của bạn sẽ bị xóa vĩnh viễn và ghi đè bằng dữ liệu từ file mới.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="importModalCancel" data-i18n="cancelBtn">Hủy</button>
+        <button type="button" class="btn btn-danger-solid" id="importReplaceBtn" data-i18n="importReplaceBtn">Thay thế toàn bộ</button>
+        <button type="button" class="btn btn-primary" id="importMergeBtn" data-i18n="importMergeBtn">Gộp thêm (An toàn)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SETTINGS MENU (LANGUAGE, THEME, DYNAMIC VARIABLES) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal modal-settings">
+      <div class="help-header">
+        <div class="modal-title" style="margin-bottom: 0;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="settingsModalTitle">Cài đặt</span>
+        </div>
+        <button type="button" class="btn btn-icon" id="settingsModalCloseTop" aria-label="Close">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-scroll">
+        <!-- Section 1: Appearance & Language -->
+        <div class="settings-section">
+          <div class="settings-section-title" data-i18n="secAppearanceLang">Giao diện & Ngôn ngữ</div>
+
+          <div class="settings-row">
+            <span class="settings-row-label" data-i18n="settingLanguageLabel">Ngôn ngữ</span>
+            <div class="jk-dropdown" id="modalLangDropdown" data-dropdown-type="lang">
+              <button type="button" class="jk-dropdown-btn" id="modalLangDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-icon" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <span class="jk-dd-label" id="modalLangSelectLabel">Tiếng Việt (VI)</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu align-right" role="listbox" aria-label="Language">
+                <button type="button" class="jk-dropdown-item" role="option" data-value="vi">
+                  <span class="jk-dd-item-left">
+                    <span class="jk-dd-code">VI</span>
+                    <span>Tiếng Việt</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="en">
+                  <span class="jk-dd-item-left">
+                    <span class="jk-dd-code">EN</span>
+                    <span>English</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-row-label" data-i18n="settingThemeLabel">Chế độ sáng / tối</span>
+            <div class="jk-dropdown" id="modalThemeDropdown" data-dropdown-type="theme">
+              <button type="button" class="jk-dropdown-btn" id="modalThemeDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-icon" id="modalThemeSelectIcon" aria-hidden="true"></span>
+                <span class="jk-dd-label" id="modalThemeSelectLabel">Tự động</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu align-right" role="listbox" aria-label="Theme">
+                <button type="button" class="jk-dropdown-item" role="option" data-value="light">
+                  <span class="jk-dd-item-left">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                    <span data-i18n="themeLight">Sáng</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="dark">
+                  <span class="jk-dd-item-left">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <span data-i18n="themeDark">Tối</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="auto">
+                  <span class="jk-dd-item-left">
+                    <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span data-i18n="themeAuto">Tự động</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-row settings-row-col">
+            <span class="settings-row-label" data-i18n="settingAccentLabel">Màu chủ đạo</span>
+            <div class="accent-picker" id="accentPicker" role="radiogroup" aria-label="Primary accent color">
+              <button type="button" class="accent-swatch-btn" data-accent-opt="orange" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #FB923C;"></span>
+                <span data-i18n="accentOrange">Cam</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="green" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #8BE4B6;"></span>
+                <span data-i18n="accentGreen">Xanh lá</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="yellow" role="radio" aria-checked="true">
+                <span class="accent-dot" style="background: #FADD7C;"></span>
+                <span data-i18n="accentYellow">Vàng</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="blue" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #8196F5;"></span>
+                <span data-i18n="accentBlue">Xanh dương</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="red" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #FA9387;"></span>
+                <span data-i18n="accentRed">Đỏ</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="black" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #2B2A27;"></span>
+                <span data-i18n="accentBlack">Đen</span>
+              </button>
+            </div>
+          </div>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="modalExpanderCheck" />
+            <span data-i18n="settingExpanderLabel">Bật tự động bung cú pháp gõ tắt khi nhấn Space</span>
+          </label>
+        </div>
+
+        <!-- Section 2: Dynamic Variables ({{date}}, {{time}}, {{clipboard}}, {{input:...}}) -->
+        <div class="settings-section">
+          <div class="settings-section-title" data-i18n="secDynamicVars">Cài đặt chèn biến động</div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label" data-i18n="settingDateFormatLabel">Định dạng ngày ({{date}})</div>
+              <div class="settings-row-sub" data-i18n="settingDateFormatSub">Áp dụng khi bung biến {{date}}</div>
+            </div>
+            <select id="dateFormatSelect" class="settings-select">
+              <option value="locale">Mặc định ngôn ngữ (vi/en)</option>
+              <option value="dd/mm/yyyy">DD/MM/YYYY (12/12/2026)</option>
+              <option value="mm/dd/yyyy">MM/DD/YYYY (12/12/2026)</option>
+              <option value="yyyy-mm-dd">YYYY-MM-DD (2026-12-12)</option>
+              <option value="dd-mm-yyyy">DD-MM-YYYY (12-12-2026)</option>
+              <option value="custom">Tùy chỉnh...</option>
+            </select>
+          </div>
+          <div class="custom-fmt-wrap" id="customDateWrap">
+            <input type="text" id="customDatePatternInput" class="custom-fmt-input" placeholder="DD/MM/YYYY" />
+            <div class="custom-fmt-tokens" data-i18n="customDateTokensHint">Token: DD (ngày 01-31), D (1-31), MM (tháng 01-12), M (1-12), YYYY (2026), YY (26)</div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label" data-i18n="settingTimeFormatLabel">Định dạng giờ ({{time}})</div>
+              <div class="settings-row-sub" data-i18n="settingTimeFormatSub">Áp dụng khi bung biến {{time}}</div>
+            </div>
+            <select id="timeFormatSelect" class="settings-select">
+              <option value="24h">24 giờ (21:42)</option>
+              <option value="24h_sec">24 giờ có giây (21:42:00)</option>
+              <option value="12h">12 giờ AM/PM (09:42 PM)</option>
+              <option value="custom">Tùy chỉnh...</option>
+            </select>
+          </div>
+          <div class="custom-fmt-wrap" id="customTimeWrap">
+            <input type="text" id="customTimePatternInput" class="custom-fmt-input" placeholder="HH:mm" />
+            <div class="custom-fmt-tokens" data-i18n="customTimeTokensHint">Token: HH (giờ 24h 00-23), H (0-23), hh (giờ 12h 01-12), h (1-12), mm (phút 00-59), ss (giây 00-59), A/a (AM/PM)</div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label" data-i18n="settingClipboardFallbackLabel">Giá trị dự phòng {{clipboard}}</div>
+              <div class="settings-row-sub" data-i18n="settingClipboardFallbackSub">Dùng khi clipboard rỗng hoặc trình duyệt chặn quyền đọc</div>
+            </div>
+            <input type="text" id="clipboardFallbackInput" class="form-input" style="width: 170px; padding: 5px 8px; font-size: 12px;" />
+          </div>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="trimClipboardCheck" />
+            <span data-i18n="settingTrimClipboardLabel">Tự động xóa khoảng trắng thừa đầu/cuối {{clipboard}}</span>
+          </label>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="autoFocusInputCheck" />
+            <span data-i18n="settingAutoFocusInputLabel">Tự động trỏ chuột vào ô đầu tiên khi hiện {{input:...}}</span>
+          </label>
+
+          <div class="settings-live-sample" id="varFormatPreview"></div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="settingsDoneBtn" data-i18n="doneBtn">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: INTERACTIVE ONBOARDING TUTORIAL & HELP GUIDE -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal modal-help">
+      <div class="help-header">
+        <div class="modal-title" style="margin-bottom: 0;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span data-i18n="helpModalTitle">Hướng dẫn sử dụng SlashFastKey</span>
+        </div>
+        <button type="button" class="btn btn-icon" id="helpModalCloseTop" aria-label="Close">
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="helpModalBody"></div>
+      <div class="tutorial-dots" id="tutorialDots"></div>
+      <div class="tutorial-footer">
+        <button type="button" class="btn" id="tutorialSkipBtn" data-i18n="tutorialSkipBtn">Bỏ qua</button>
+        <div class="tutorial-footer-right">
+          <button type="button" class="btn" id="tutorialPrevBtn" data-i18n="tutorialPrevBtn">Quay lại</button>
+          <button type="button" class="btn btn-primary" id="tutorialNextBtn" data-i18n="tutorialNextBtn">Tiếp theo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="storage.js"></script>
+  <script src="supabase-lite.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

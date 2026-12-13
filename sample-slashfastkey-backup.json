@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "language": "vi",
+    "theme_mode": "auto",
+    "expander_enabled": true,
+    "date_format": "dd/mm/yyyy",
+    "custom_date_format": "DD/MM/YYYY",
+    "time_format": "24h",
+    "custom_time_format": "HH:mm",
+    "clipboard_fallback": "",
+    "trim_clipboard": true,
+    "auto_focus_input": true
+  },
+  "folders": [
+    { "id": "f_sample_prompts", "name": "Prompt Mẫu" }
+  ],
+  "snippets": [
+    {
+      "id": "s_sample_1",
+      "folder_id": "f_sample_prompts",
+      "title": "Review mã nguồn nhanh",
+      "shortcut": "/review",
+      "content": "Hãy kiểm tra đoạn code sau và chỉ ra lỗi logic, hiệu năng và cách tối ưu:\n\n{{clipboard}}",
+      "is_favorite": true,
+      "usage_count": 1,
+      "updated_at": "2026-12-12T22:00:00.000Z"
+    }
+  ]
+}
