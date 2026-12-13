@@ -11,7 +11,7 @@ const SEED_DATA = {
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,
-    expand_trigger: 'instant',
+    expand_trigger: 'space',
     date_format: 'locale',
     custom_date_format: 'DD/MM/YYYY',
     time_format: '24h',

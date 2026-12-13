@@ -18,7 +18,7 @@
     settings: {
       language: 'en',
       expander_enabled: true,
-      expand_trigger: 'instant',
+      expand_trigger: 'space',
       date_format: 'locale',
       custom_date_format: 'DD/MM/YYYY',
       time_format: '24h',
@@ -68,7 +68,7 @@
       {
         language: 'en',
         expander_enabled: true,
-        expand_trigger: 'instant',
+        expand_trigger: 'space',
         date_format: 'locale',
         custom_date_format: 'DD/MM/YYYY',
         time_format: '24h',
@@ -574,7 +574,7 @@
     e => {
       isComposing = false;
       const cfg = getSettings();
-      if ((cfg.expand_trigger || 'instant') !== 'instant') return;
+      if ((cfg.expand_trigger || 'space') !== 'instant') return;
       const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
       tryExpandAtTarget(target, null);
     },
@@ -587,7 +587,7 @@
       if (expanding || isComposing || e.isComposing) return;
       if (e.inputType && e.inputType.startsWith('delete')) return;
       const cfg = getSettings();
-      if ((cfg.expand_trigger || 'instant') !== 'instant') return;
+      if ((cfg.expand_trigger || 'space') !== 'instant') return;
       const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
       tryExpandAtTarget(target, null);
     },
@@ -600,7 +600,7 @@
       if (expanding) return;
       if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
       const cfg = getSettings();
-      if ((cfg.expand_trigger || 'instant') !== 'space') return;
+      if ((cfg.expand_trigger || 'space') !== 'space') return;
       const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
       await tryExpandAtTarget(target, e);
     },

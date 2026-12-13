@@ -465,8 +465,8 @@ let currentThemeMode = safeGetItem('quicksnip_theme_mode') || 'auto';
 if (!['light', 'dark', 'auto'].includes(currentThemeMode)) currentThemeMode = 'auto';
 let currentAccentColor = safeGetItem('quicksnip_accent_color') || 'yellow';
 if (!VALID_ACCENTS.includes(currentAccentColor)) currentAccentColor = 'yellow';
-let currentExpandTrigger = safeGetItem('slashkey_expand_trigger') || 'instant';
-if (!['instant', 'space'].includes(currentExpandTrigger)) currentExpandTrigger = 'instant';
+let currentExpandTrigger = safeGetItem('slashkey_expand_trigger') || 'space';
+if (!['instant', 'space'].includes(currentExpandTrigger)) currentExpandTrigger = 'space';
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
 function getThemeIconSvg(mode) {
@@ -818,7 +818,7 @@ const DEFAULT_DATA = {
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,
-    expand_trigger: 'instant',
+    expand_trigger: 'space',
     date_format: 'locale',
     custom_date_format: 'DD/MM/YYYY',
     time_format: '24h',
