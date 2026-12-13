@@ -7,10 +7,11 @@ const GUEST_KEY = 'slashkey_v12_data_guest';
 
 const SEED_DATA = {
   settings: {
-    language: 'vi',
+    language: 'en',
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,
+    expand_trigger: 'instant',
     date_format: 'locale',
     custom_date_format: 'DD/MM/YYYY',
     time_format: '24h',
@@ -20,110 +21,17 @@ const SEED_DATA = {
     auto_focus_input: true
   },
   folders: [
-    { id: 'f_work', name: 'Công việc' },
-    { id: 'f_daily', name: 'Hằng ngày' },
-    { id: 'f_phone', name: 'Liên hệ' },
-    { id: 'f_ai', name: 'AI Prompts' }
+    { id: 'f_general', name: 'General', color: 'blue' }
   ],
   snippets: [
     {
-      id: 's_1',
-      folder_id: 'f_ai',
-      title: 'Tóm tắt văn bản ngắn gọn',
-      shortcut: '/tomtat',
-      content: 'Hãy tóm tắt nội dung sau thành 3 ý chính ngắn gọn, tập trung vào các việc cần làm tiếp theo:\n\n{{clipboard}}',
+      id: 's_example',
+      folder_id: 'f_general',
+      title: 'Quick example snippet',
+      shortcut: '/example',
+      content: 'Hello {{input:Your name}}!\nToday is {{date}} (at {{time}}). Edit this snippet or click "+ New" to create your own shortcut.',
       is_favorite: true,
-      usage_count: 12,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_2',
-      folder_id: 'f_ai',
-      title: 'Viết email lịch sự',
-      shortcut: '/mail',
-      content: 'Giúp tôi viết một email ngắn gọn, chuyên nghiệp gửi cho {{input:Người nhận}} về việc {{input:Chủ đề}}.\nYêu cầu: đi thẳng vào vấn đề, giọng văn lịch sự và có lời kết rõ ràng.',
-      is_favorite: true,
-      usage_count: 8,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_3',
-      folder_id: 'f_ai',
-      title: 'Dịch Anh - Việt tự nhiên',
-      shortcut: '/dich',
-      content: 'Dịch đoạn văn sau sang tiếng Việt tự nhiên, dễ hiểu, giữ nguyên thuật ngữ chuyên ngành nếu cần:\n\n{{clipboard}}',
-      is_favorite: false,
-      usage_count: 15,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_4',
-      folder_id: 'f_work',
-      title: 'Gửi báo giá nhanh',
-      shortcut: '/baogia',
-      content: 'Chào anh/chị {{input:Tên khách hàng}},\n\nEm gửi báo giá ngày {{date}} cho hạng mục {{input:Tên hạng mục}}.\nAnh/chị xem qua nhé, cần điều chỉnh gì nhắn em qua số {{/sdt}} ạ.',
-      is_favorite: true,
-      usage_count: 9,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_5',
-      folder_id: 'f_work',
-      title: 'Số tài khoản ngân hàng',
-      shortcut: '/bank',
-      content: 'Thông tin chuyển khoản:\n- Ngân hàng: Vietcombank\n- STK: 0123 4567 8999\n- Chủ TK: NGUYEN VAN A\n- Nội dung: {{input:Nội dung CK}}',
-      is_favorite: false,
-      usage_count: 14,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_6',
-      folder_id: 'f_work',
-      title: 'Xác nhận lịch họp',
-      shortcut: '/hop',
-      content: 'Mình xác nhận lịch họp về {{input:Nội dung họp}} lúc {{input:Giờ họp}} ngày {{date}}.\nHẹn gặp mọi người đúng giờ nhé!',
-      is_favorite: false,
-      usage_count: 6,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_7',
-      folder_id: 'f_phone',
-      title: 'Số điện thoại cá nhân',
-      shortcut: '/sdt',
-      content: '0909 123 456 (Zalo / Gọi trực tiếp)',
-      is_favorite: true,
-      usage_count: 25,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_8',
-      folder_id: 'f_phone',
-      title: 'Email công việc',
-      shortcut: '/email',
-      content: 'lienhe@congty.vn',
-      is_favorite: false,
-      usage_count: 10,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_9',
-      folder_id: 'f_daily',
-      title: 'Đã nhận thông tin',
-      shortcut: '/ok',
-      content: 'Mình đã nhận được lúc {{time}} ngày {{date}}. Mình sẽ xem và phản hồi sớm nhất nhé!',
-      is_favorite: false,
-      usage_count: 19,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_10',
-      folder_id: 'f_daily',
-      title: 'Địa chỉ nhận hàng',
-      shortcut: '/diachi',
-      content: 'Địa chỉ: 123 Nguyễn Huệ, P. Bến Nghé, Q.1, TP.HCM\nNgười nhận: Anh A — SĐT: {{/sdt}}',
-      is_favorite: false,
-      usage_count: 11,
+      usage_count: 0,
       updated_at: new Date().toISOString()
     }
   ]
@@ -146,14 +54,30 @@ async function openOrFocusManagerTab() {
   }
 }
 
+const LEGACY_SEED_IDS = new Set(['s_1', 's_2', 's_3', 's_4', 's_5', 's_6', 's_7', 's_8', 's_9', 's_10']);
+function isLegacyDefaultSeed(data) {
+  if (!data || !Array.isArray(data.snippets) || data.snippets.length !== 10) return false;
+  return data.snippets.every(s => s && LEGACY_SEED_IDS.has(s.id));
+}
+
 async function ensureSeededStorage() {
   try {
     const existing = await chrome.storage.local.get([ACTIVE_STATE_KEY, GUEST_KEY]);
     if (existing[ACTIVE_STATE_KEY] && Array.isArray(existing[ACTIVE_STATE_KEY].snippets)) {
+      if (isLegacyDefaultSeed(existing[ACTIVE_STATE_KEY])) {
+        const migrated = {
+          ...SEED_DATA,
+          settings: existing[ACTIVE_STATE_KEY].settings || SEED_DATA.settings
+        };
+        await chrome.storage.local.set({ [GUEST_KEY]: migrated, [ACTIVE_STATE_KEY]: migrated });
+      }
       return;
     }
     if (existing[GUEST_KEY] && Array.isArray(existing[GUEST_KEY].snippets)) {
-      await chrome.storage.local.set({ [ACTIVE_STATE_KEY]: existing[GUEST_KEY] });
+      const target = isLegacyDefaultSeed(existing[GUEST_KEY])
+        ? { ...SEED_DATA, settings: existing[GUEST_KEY].settings || SEED_DATA.settings }
+        : existing[GUEST_KEY];
+      await chrome.storage.local.set({ [GUEST_KEY]: target, [ACTIVE_STATE_KEY]: target });
       return;
     }
     // Check chrome.storage.sync chunks first
@@ -175,7 +99,10 @@ async function ensureSeededStorage() {
       if (valid && joined) {
         const parsed = JSON.parse(joined);
         if (parsed && Array.isArray(parsed.snippets)) {
-          await chrome.storage.local.set({ [GUEST_KEY]: parsed, [ACTIVE_STATE_KEY]: parsed });
+          const target = isLegacyDefaultSeed(parsed)
+            ? { ...SEED_DATA, settings: parsed.settings || SEED_DATA.settings }
+            : parsed;
+          await chrome.storage.local.set({ [GUEST_KEY]: target, [ACTIVE_STATE_KEY]: target });
           return;
         }
       }
@@ -190,12 +117,12 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({
         id: 'sfk-open-sidepanel',
-        title: 'Mở SlashFastKey ở Side Panel',
+        title: 'Open SlashFastKey in Side Panel',
         contexts: ['action']
       });
       chrome.contextMenus.create({
         id: 'sfk-toggle-expander',
-        title: 'Bật / Tạm dừng gõ tắt',
+        title: 'Toggle Text Expansion',
         contexts: ['action']
       });
     });

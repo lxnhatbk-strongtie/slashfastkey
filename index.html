@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -194,7 +194,6 @@
           <input type="text" id="editTitle" class="title-input" data-i18n-placeholder="titlePlaceholder" placeholder="Tiêu đề snippet hoặc prompt..." />
           <div class="snippet-actions">
             <button class="btn btn-icon" id="favBtn" data-i18n-title="favoriteBtnTitle" title="Yêu thích" aria-label="Favorite"></button>
-            <button class="btn" id="copyBtn"></button>
             <button class="btn btn-danger" id="deleteBtn" data-i18n="deleteBtn">Xóa</button>
           </div>
         </div>
@@ -209,6 +208,7 @@
             <select id="editFolder" class="folder-select"></select>
           </div>
         </div>
+        <div class="shortcut-error-bar" id="shortcutError" role="alert"></div>
 
         <div class="editor-box">
           <!-- RICH TEXT FORMATTING TOOLBAR -->
@@ -296,11 +296,11 @@
             <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             <span data-i18n="sandboxTitle">Ô gõ thử nhanh</span>
             <span class="sandbox-paused-badge" id="sandboxPausedBadge" data-i18n="sandboxPaused">Đang tạm dừng</span>
-            <span class="sandbox-hint" data-i18n="sandboxHint">Thử gõ mã viết tắt (vd: /tomtat) rồi nhấn Space</span>
+            <span class="sandbox-hint" data-i18n="sandboxHint">Gõ thử cú pháp (vd: /vidu) rồi nhấn phím Cách (Space)</span>
           </div>
           <button class="btn" id="clearSandboxBtn" style="padding: 3px 9px; font-size: 11px;" data-i18n="clearBtn">Xóa trắng</button>
         </div>
-        <div id="sandboxInput" class="sandbox-input rich-sandbox" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-i18n-placeholder="sandboxPlaceholder" data-placeholder="Gõ thử /tomtat hoặc /mail rồi bấm phím Cách (Space) để xem văn bản tự bung ra..."></div>
+        <div id="sandboxInput" class="sandbox-input rich-sandbox" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-i18n-placeholder="sandboxPlaceholder" data-placeholder="Gõ thử /vidu rồi nhấn phím Cách (Space)..."></div>
       </div>
     </main>
   </div>
@@ -332,6 +332,68 @@
         <button class="btn btn-primary" id="varModalConfirm" data-i18n="insertBtn">Chèn nội dung</button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL 1B: CREATE NEW GROUP WITH COLOR PICKER -->
+  <div class="modal-backdrop" id="newGroupModal" aria-hidden="true">
+    <div class="modal modal-new-group">
+      <div class="modal-title-row">
+        <div class="modal-title" data-i18n="newGroupModalTitle">Create New Group</div>
+        <span class="group-pill group-preview-pill" id="newGroupPreviewPill" data-group-color="yellow">New group</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newGroupNameInput" data-i18n="newGroupNameLabel">Group name</label>
+        <input type="text" class="form-input" id="newGroupNameInput" data-i18n-placeholder="newGroupNamePlaceholder" placeholder="e.g. Work, Prompts, Banking..." autocomplete="off" />
+        <div class="group-name-error" id="newGroupNameError" role="alert"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="newGroupColorLabel">Group color</label>
+        <div class="group-color-grid" id="groupColorGrid" role="radiogroup" aria-label="Group color"></div>
+        <div class="group-color-note" id="groupColorNote"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="newGroupCancelBtn" data-i18n="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="newGroupConfirmBtn" data-i18n="createGroupBtn">Create Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1C: JELLYKIT CONFIRM DIALOG (e.g. Delete Snippet) -->
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="modal modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <div class="confirm-header">
+        <span class="confirm-icon-badge" id="confirmModalIcon" aria-hidden="true">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </span>
+        <div class="modal-title" id="confirmModalTitle" style="margin-bottom: 0;">Delete snippet?</div>
+      </div>
+      <div class="modal-desc confirm-desc" id="confirmModalMessage"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirmModalCancel" data-i18n="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmModalOk" data-i18n="deleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1D: JELLYKIT INPUT PROMPT DIALOG (e.g. Insert Link URL) -->
+  <div class="modal-backdrop" id="promptModal" aria-hidden="true">
+    <div class="modal modal-prompt" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+      <div class="modal-title" id="promptModalTitle">Insert Link</div>
+      <div class="form-group">
+        <label class="form-label" for="promptModalInput" id="promptModalLabel">URL</label>
+        <input type="text" class="form-input" id="promptModalInput" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="promptModalCancel" data-i18n="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="promptModalOk" data-i18n="insertBtn">Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JELLYKIT TOAST NOTIFICATION (Replaces native alert) -->
+  <div class="jk-toast" id="jkToast" role="status" aria-live="polite" aria-hidden="true">
+    <span class="jk-toast-icon" id="jkToastIcon" aria-hidden="true"></span>
+    <span class="jk-toast-msg" id="jkToastMsg"></span>
   </div>
 
   <!-- MODAL 2: SIMPLIFIED 1-CLICK GOOGLE LOGIN & SYNC -->
@@ -507,8 +569,37 @@
 
           <label class="settings-check-row">
             <input type="checkbox" id="modalExpanderCheck" />
-            <span data-i18n="settingExpanderLabel">Bật tự động bung cú pháp gõ tắt khi nhấn Space</span>
+            <span data-i18n="settingExpanderLabel">Bật tự động bung cú pháp gõ tắt</span>
           </label>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-row-label" data-i18n="settingTriggerLabel">Cách kích hoạt bung chữ</div>
+              <div class="settings-row-sub" data-i18n="settingTriggerSub">Chọn bung ngay khi gõ đủ cú pháp hoặc chờ nhấn Space</div>
+            </div>
+            <div class="jk-dropdown" id="modalTriggerDropdown" data-dropdown-type="trigger">
+              <button type="button" class="jk-dropdown-btn" id="modalTriggerDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-label" id="modalTriggerLabel">Instant (no Space)</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu" role="listbox" aria-label="Expansion trigger">
+                <button type="button" class="jk-dropdown-item" role="option" data-value="instant">
+                  <span class="jk-dd-item-left">
+                    <span data-i18n="triggerInstant">Instant (no Space)</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="space">
+                  <span class="jk-dd-item-left">
+                    <span data-i18n="triggerSpace">After Space</span>
+                  </span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Section 2: Dynamic Variables ({{date}}, {{time}}, {{clipboard}}, {{input:...}}) -->

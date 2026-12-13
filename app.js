@@ -6,6 +6,7 @@ const ICONS = {
   starFilled: '<svg class="ui-icon ui-icon-sm fav-star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>',
   starOutline: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
   copy: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  trash: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
   check: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
   bolt: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
   pause: '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
@@ -72,8 +73,8 @@ const I18N = {
     importBtn: 'Nhập file',
     newBtn: '+ Tạo mới',
     deleteBtn: 'Xóa',
-    copyBtn: 'Sao chép',
-    copiedBtn: 'Đã chép',
+    duplicateBtnTitle: 'Nhân bản mẫu',
+    copySuffix: 'bản sao',
     saved: 'Đã lưu',
     saving: 'Đang lưu...',
     syncing: 'Đang đồng bộ...',
@@ -90,15 +91,32 @@ const I18N = {
     insertVarLabel: 'Chèn tự động:',
     contentPlaceholder: 'Nhập nội dung đầy đủ sẽ hiện ra khi gõ tắt... (Gõ { để chèn ngày/giờ/clipboard, gõ / để lồng mẫu khác)',
     sandboxTitle: 'Ô gõ thử nhanh',
-    sandboxHint: 'Gõ thử cú pháp (vd: /ok, /baogia) rồi nhấn phím Cách (Space)',
-    sandboxPlaceholder: 'Gõ thử /ok, /diachi hoặc /baogia rồi nhấn phím Cách (Space)...',
+    sandboxHint: 'Gõ thử cú pháp (vd: /vidu) rồi nhấn phím Cách (Space)',
+    sandboxPlaceholder: 'Gõ thử /vidu rồi nhấn phím Cách (Space)...',
+    sandboxHintInstant: 'Gõ đủ cú pháp (vd: /vidu) để tự động bung ngay',
+    sandboxPlaceholderInstant: 'Gõ thử /vidu để xem nội dung tự động bung ngay...',
     clearBtn: 'Xóa ô thử',
     emptyState: 'Chưa có mẫu gõ tắt nào.<br/>Nhấn <b>+ Tạo mới</b> để bắt đầu.',
     untitled: 'Chưa đặt tên',
     noContent: 'Chưa có nội dung...',
     newSnippetDefaultTitle: 'Mẫu gõ tắt mới',
-    confirmDelete: 'Bạn có chắc muốn xóa mẫu gõ tắt này?',
+    confirmDelete: 'Bạn có chắc muốn xóa mẫu gõ tắt này? Thao tác này không thể hoàn tác.',
+    confirmDeleteTitle: 'Xóa mẫu gõ tắt?',
+    duplicateShortcutError: 'Cú pháp "{shortcut}" đã được dùng cho "{title}". Vui lòng chọn cú pháp khác.',
+    duplicateShortcutReverted: 'Không thể lưu: cú pháp "{shortcut}" bị trùng với "{title}".',
+    linkModalTitle: 'Chèn liên kết',
+    linkUrlLabel: 'Đường dẫn URL',
     promptNewFolder: 'Nhập tên nhóm mới (vd: Ngân hàng, Địa chỉ, Khách hàng...):',
+    newGroupModalTitle: 'Tạo nhóm mới',
+    newGroupNameLabel: 'Tên nhóm',
+    newGroupNamePlaceholder: 'vd: Công việc, Ngân hàng, AI Prompts...',
+    newGroupColorLabel: 'Màu đại diện',
+    createGroupBtn: 'Tạo nhóm',
+    newGroupPreviewDefault: 'Nhóm mới',
+    newGroupNameRequired: 'Vui lòng nhập tên nhóm.',
+    groupColorSuggestedNote: 'Màu gợi ý chưa trùng với nhóm nào.',
+    groupColorUsedByNote: 'Lưu ý: Màu này đã được chọn cho nhóm {groups} (bạn vẫn có thể dùng chung màu này).',
+    groupColorUsedTitle: 'Đang dùng cho: {groups}',
     varModalTitle: 'Điền nhanh thông tin',
     cancelBtn: 'Hủy',
     insertBtn: 'Hoàn tất',
@@ -174,7 +192,11 @@ const I18N = {
     accentBlue: 'Xanh dương',
     accentRed: 'Đỏ',
     accentBlack: 'Đen',
-    settingExpanderLabel: 'Bật tự động bung cú pháp gõ tắt khi nhấn Space',
+    settingExpanderLabel: 'Bật tự động bung cú pháp gõ tắt',
+    settingTriggerLabel: 'Cách kích hoạt bung chữ',
+    settingTriggerSub: 'Tự bung ngay khi gõ đủ cú pháp hoặc chờ nhấn Space',
+    triggerInstant: 'Tự bung ngay (không cần Space)',
+    triggerSpace: 'Sau khi nhấn Space',
     settingDateFormatLabel: 'Định dạng ngày ({{date}})',
     settingDateFormatSub: 'Áp dụng khi bung biến {{date}}',
     settingTimeFormatLabel: 'Định dạng giờ ({{time}})',
@@ -198,7 +220,7 @@ const I18N = {
     helpSections: [
       {
         title: '1. Gõ tắt nhanh & Bật/Tạm dừng',
-        desc: 'Tạo mẫu gõ tắt với cú pháp bắt đầu bằng dấu <span class="help-kbd">/</span> (vd: <span class="help-kbd">/ok</span>, <span class="help-kbd">/baogia</span>). Khi gõ cú pháp rồi nhấn <span class="help-kbd">Space</span> trong <b>Ô gõ thử nhanh</b>, nội dung đầy đủ sẽ tự bung ra. Bấm nút <b>Gõ tắt: Bật/Tạm dừng</b> ở góc trên khi bạn tạm thời không muốn dùng.'
+        desc: 'Tạo mẫu gõ tắt với cú pháp bắt đầu bằng dấu <span class="help-kbd">/</span> (vd: <span class="help-kbd">/vidu</span>). Khi gõ cú pháp rồi nhấn <span class="help-kbd">Space</span> trong <b>Ô gõ thử nhanh</b> hoặc bất kỳ trang web nào, nội dung đầy đủ sẽ tự bung ra. Bấm nút <b>Gõ tắt: Bật/Tạm dừng</b> ở góc trên khi bạn tạm thời không muốn dùng.'
       },
       {
         title: '2. Chèn tự động ({) & Lồng mẫu khác (/)',
@@ -250,8 +272,8 @@ const I18N = {
     importBtn: 'Import',
     newBtn: '+ New',
     deleteBtn: 'Delete',
-    copyBtn: 'Copy',
-    copiedBtn: 'Copied',
+    duplicateBtnTitle: 'Duplicate snippet',
+    copySuffix: 'copy',
     saved: 'Saved',
     saving: 'Saving...',
     syncing: 'Syncing...',
@@ -268,15 +290,32 @@ const I18N = {
     insertVarLabel: 'Auto-insert:',
     contentPlaceholder: 'Write the full text or prompt... (Type { for dynamic fields, / to nest another snippet)',
     sandboxTitle: 'Live Test Box',
-    sandboxHint: 'Type a shortcut (e.g. /ok, /baogia) then press Space',
-    sandboxPlaceholder: 'Try typing /ok, /diachi, or /baogia then press Space...',
+    sandboxHint: 'Type a shortcut (e.g. /example) then press Space',
+    sandboxPlaceholder: 'Try typing /example then press Space...',
+    sandboxHintInstant: 'Type a shortcut (e.g. /example) to expand instantly',
+    sandboxPlaceholderInstant: 'Try typing /example to see it expand instantly...',
     clearBtn: 'Clear',
     emptyState: 'No snippets yet.<br/>Click <b>+ New</b> to create one.',
     untitled: 'Untitled',
     noContent: 'No content yet...',
     newSnippetDefaultTitle: 'New Snippet',
-    confirmDelete: 'Are you sure you want to delete this snippet?',
+    confirmDelete: 'Are you sure you want to delete this snippet? This action cannot be undone.',
+    confirmDeleteTitle: 'Delete snippet?',
+    duplicateShortcutError: 'Shortcut "{shortcut}" is already used by "{title}". Please choose a different shortcut.',
+    duplicateShortcutReverted: 'Cannot save: shortcut "{shortcut}" is already used by "{title}".',
+    linkModalTitle: 'Insert Link',
+    linkUrlLabel: 'Link URL',
     promptNewFolder: 'Enter new group name (e.g. Banking, Addresses, Clients...):',
+    newGroupModalTitle: 'Create New Group',
+    newGroupNameLabel: 'Group name',
+    newGroupNamePlaceholder: 'e.g. Work, Banking, AI Prompts...',
+    newGroupColorLabel: 'Group color',
+    createGroupBtn: 'Create Group',
+    newGroupPreviewDefault: 'New group',
+    newGroupNameRequired: 'Please enter a group name.',
+    groupColorSuggestedNote: 'Suggested available color — not used by any group yet.',
+    groupColorUsedByNote: 'Note: Already used by {groups} (you can still choose this color).',
+    groupColorUsedTitle: 'Used by: {groups}',
     varModalTitle: 'Quick Fill',
     cancelBtn: 'Cancel',
     insertBtn: 'Insert',
@@ -352,7 +391,11 @@ const I18N = {
     accentBlue: 'Blue',
     accentRed: 'Red',
     accentBlack: 'Black',
-    settingExpanderLabel: 'Enable automatic shortcut expansion on Space',
+    settingExpanderLabel: 'Enable automatic shortcut expansion',
+    settingTriggerLabel: 'Expansion trigger',
+    settingTriggerSub: 'Expand immediately when typed or after pressing Space',
+    triggerInstant: 'Instant (no Space)',
+    triggerSpace: 'After Space',
     settingDateFormatLabel: 'Date format ({{date}})',
     settingDateFormatSub: 'Applied when expanding {{date}}',
     settingTimeFormatLabel: 'Time format ({{time}})',
@@ -376,7 +419,7 @@ const I18N = {
     helpSections: [
       {
         title: '1. Quick Text Expansion & Pause Toggle',
-        desc: 'Create a snippet with a shortcut starting with <span class="help-kbd">/</span> (e.g. <span class="help-kbd">/ok</span>, <span class="help-kbd">/baogia</span>). Type the shortcut + <span class="help-kbd">Space</span> in the <b>Live Test Box</b> to expand it. Use the <b>Expander: ON/Paused</b> switch at the top right whenever you want to pause expansion.'
+        desc: 'Create a snippet with a shortcut starting with <span class="help-kbd">/</span> (e.g. <span class="help-kbd">/example</span>). Type the shortcut + <span class="help-kbd">Space</span> in the <b>Live Test Box</b> or any website to expand it. Use the <b>Expander: ON/Paused</b> switch at the top right whenever you want to pause expansion.'
       },
       {
         title: '2. Auto-Insert ({) & Nest Snippets (/)',
@@ -398,7 +441,7 @@ const I18N = {
   }
 };
 
-let currentLang = safeGetItem('quicksnip_lang') || 'vi';
+let currentLang = safeGetItem('quicksnip_lang') || 'en';
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key;
 }
@@ -407,10 +450,23 @@ function t(key) {
 // 2. THEME, ACCENT COLOR & CUSTOM JELLYKIT DROPDOWNS
 // ==========================================
 const VALID_ACCENTS = ['orange', 'green', 'yellow', 'blue', 'red', 'black'];
+const GROUP_COLORS = [
+  { id: 'blue',   hex: '#8196F5', labelVi: 'Xanh dương', labelEn: 'Blue' },
+  { id: 'yellow', hex: '#FADD7C', labelVi: 'Vàng',       labelEn: 'Yellow' },
+  { id: 'green',  hex: '#8BE4B6', labelVi: 'Xanh lá',    labelEn: 'Green' },
+  { id: 'orange', hex: '#FB923C', labelVi: 'Cam',        labelEn: 'Orange' },
+  { id: 'pink',   hex: '#F472B6', labelVi: 'Hồng',       labelEn: 'Pink' },
+  { id: 'purple', hex: '#C084FC', labelVi: 'Tím',        labelEn: 'Purple' },
+  { id: 'red',    hex: '#F87171', labelVi: 'Đỏ',         labelEn: 'Red' },
+  { id: 'teal',   hex: '#2DD4BF', labelVi: 'Xanh ngọc',  labelEn: 'Teal' },
+  { id: 'slate',  hex: '#94A3B8', labelVi: 'Xám',        labelEn: 'Slate' }
+];
 let currentThemeMode = safeGetItem('quicksnip_theme_mode') || 'auto';
 if (!['light', 'dark', 'auto'].includes(currentThemeMode)) currentThemeMode = 'auto';
 let currentAccentColor = safeGetItem('quicksnip_accent_color') || 'yellow';
 if (!VALID_ACCENTS.includes(currentAccentColor)) currentAccentColor = 'yellow';
+let currentExpandTrigger = safeGetItem('slashkey_expand_trigger') || 'instant';
+if (!['instant', 'space'].includes(currentExpandTrigger)) currentExpandTrigger = 'instant';
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
 function getThemeIconSvg(mode) {
@@ -480,6 +536,30 @@ async function handleThemeChange(nextMode) {
   currentThemeMode = nextMode;
   safeSetItem('quicksnip_theme_mode', currentThemeMode);
   applyTheme();
+  syncSettingsToState();
+  await persistData();
+}
+
+function applyExpandTriggerUI() {
+  const lbl = document.getElementById('modalTriggerLabel');
+  if (lbl) lbl.textContent = currentExpandTrigger === 'space' ? t('triggerSpace') : t('triggerInstant');
+  syncDropdownSelection('trigger', currentExpandTrigger);
+
+  const hintEl = document.querySelector('.sandbox-hint');
+  if (hintEl) {
+    hintEl.textContent = currentExpandTrigger === 'space' ? t('sandboxHint') : t('sandboxHintInstant');
+  }
+  const sb = document.getElementById('sandboxInput');
+  if (sb) {
+    sb.dataset.placeholder = currentExpandTrigger === 'space' ? t('sandboxPlaceholder') : t('sandboxPlaceholderInstant');
+  }
+}
+
+async function handleExpandTriggerChange(nextVal) {
+  if (!['instant', 'space'].includes(nextVal)) return;
+  currentExpandTrigger = nextVal;
+  safeSetItem('slashkey_expand_trigger', currentExpandTrigger);
+  applyExpandTriggerUI();
   syncSettingsToState();
   await persistData();
 }
@@ -584,6 +664,7 @@ function buildCurrentSettingsSnapshot() {
     theme_mode: currentThemeMode,
     accent_color: currentAccentColor,
     expander_enabled: Boolean(isExpanderEnabled),
+    expand_trigger: currentExpandTrigger,
     date_format: varSettings.date_format,
     custom_date_format: varSettings.custom_date_format,
     time_format: varSettings.time_format,
@@ -606,6 +687,8 @@ function mergeIncomingSettings(incomingSettings) {
       ? incomingSettings.accent_color : base.accent_color,
     expander_enabled: typeof incomingSettings.expander_enabled === 'boolean'
       ? incomingSettings.expander_enabled : base.expander_enabled,
+    expand_trigger: ['instant', 'space'].includes(incomingSettings.expand_trigger)
+      ? incomingSettings.expand_trigger : base.expand_trigger,
     date_format: ['locale', 'dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd', 'dd-mm-yyyy', 'custom'].includes(incomingSettings.date_format)
       ? incomingSettings.date_format : base.date_format,
     custom_date_format: typeof incomingSettings.custom_date_format === 'string'
@@ -644,6 +727,10 @@ function applySettingsObject(settingsObj) {
   if (typeof settingsObj.expander_enabled === 'boolean') {
     isExpanderEnabled = settingsObj.expander_enabled;
     safeSetItem('quicksnip_expander_enabled', String(isExpanderEnabled));
+  }
+  if (['instant', 'space'].includes(settingsObj.expand_trigger)) {
+    currentExpandTrigger = settingsObj.expand_trigger;
+    safeSetItem('slashkey_expand_trigger', currentExpandTrigger);
   }
   if (['locale', 'dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd', 'dd-mm-yyyy', 'custom'].includes(settingsObj.date_format)) {
     varSettings.date_format = settingsObj.date_format;
@@ -701,6 +788,8 @@ function initCustomDropdowns() {
           await handleThemeChange(val);
         } else if (type === 'lang') {
           await handleLanguageChange(val);
+        } else if (type === 'trigger') {
+          await handleExpandTriggerChange(val);
         }
       });
     });
@@ -725,10 +814,11 @@ initCustomDropdowns();
 // ==========================================
 const DEFAULT_DATA = {
   settings: {
-    language: 'vi',
+    language: 'en',
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,
+    expand_trigger: 'instant',
     date_format: 'locale',
     custom_date_format: 'DD/MM/YYYY',
     time_format: '24h',
@@ -738,162 +828,38 @@ const DEFAULT_DATA = {
     auto_focus_input: true
   },
   folders: [
-    { id: 'f_work', name: 'Công việc' },
-    { id: 'f_daily', name: 'Hằng ngày' },
-    { id: 'f_phone', name: 'Liên hệ' },
-    { id: 'f_ai', name: 'AI Prompts' }
+    { id: 'f_general', name: 'General', color: 'blue' }
   ],
   snippets: [
     {
-      id: 's_1',
-      folder_id: 'f_ai',
-      title: 'Tóm tắt văn bản ngắn gọn',
-      shortcut: '/tomtat',
-      content: 'Hãy tóm tắt nội dung sau thành 3 ý chính ngắn gọn, tập trung vào các việc cần làm tiếp theo:\n\n{{clipboard}}',
+      id: 's_example',
+      folder_id: 'f_general',
+      title: 'Quick example snippet',
+      shortcut: '/example',
+      content: 'Hello {{input:Your name}}!\nToday is {{date}} (at {{time}}). Edit this snippet or click "+ New" to create your own shortcut.',
       is_favorite: true,
-      usage_count: 12,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_2',
-      folder_id: 'f_ai',
-      title: 'Viết email lịch sự',
-      shortcut: '/mail',
-      content: 'Giúp tôi viết một email ngắn gọn, chuyên nghiệp gửi cho {{input:Người nhận}} về việc {{input:Chủ đề}}.\nYêu cầu: đi thẳng vào vấn đề, giọng văn lịch sự và có lời kết rõ ràng.',
-      is_favorite: true,
-      usage_count: 8,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_3',
-      folder_id: 'f_ai',
-      title: 'Dịch Anh - Việt tự nhiên',
-      shortcut: '/dich',
-      content: 'Dịch đoạn văn sau sang tiếng Việt tự nhiên, dễ hiểu, giữ nguyên thuật ngữ chuyên ngành nếu cần:\n\n{{clipboard}}',
-      is_favorite: false,
-      usage_count: 15,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_4',
-      folder_id: 'f_work',
-      title: 'Gửi báo giá nhanh',
-      shortcut: '/baogia',
-      content: 'Chào anh/chị {{input:Tên khách hàng}},\n\nEm gửi báo giá ngày {{date}} cho hạng mục {{input:Tên hạng mục}}.\nAnh/chị xem qua nhé, cần điều chỉnh gì nhắn em qua số {{/sdt}} ạ.',
-      is_favorite: true,
-      usage_count: 9,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_5',
-      folder_id: 'f_work',
-      title: 'Số tài khoản ngân hàng',
-      shortcut: '/bank',
-      content: 'Thông tin chuyển khoản:\n- Ngân hàng: Vietcombank\n- STK: 0123 4567 8999\n- Chủ TK: NGUYEN VAN A\n- Nội dung: {{input:Nội dung CK}}',
-      is_favorite: false,
-      usage_count: 14,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_6',
-      folder_id: 'f_work',
-      title: 'Xác nhận lịch họp',
-      shortcut: '/hop',
-      content: 'Mình xác nhận lịch họp về {{input:Nội dung họp}} lúc {{input:Giờ họp}} ngày {{date}}.\nHẹn gặp mọi người đúng giờ nhé!',
-      is_favorite: false,
-      usage_count: 6,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_7',
-      folder_id: 'f_phone',
-      title: 'Số điện thoại cá nhân',
-      shortcut: '/sdt',
-      content: '0909 123 456 (Zalo / Gọi trực tiếp)',
-      is_favorite: true,
-      usage_count: 25,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_8',
-      folder_id: 'f_phone',
-      title: 'Email công việc',
-      shortcut: '/email',
-      content: 'lienhe@congty.vn',
-      is_favorite: false,
-      usage_count: 10,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_9',
-      folder_id: 'f_daily',
-      title: 'Đã nhận thông tin',
-      shortcut: '/ok',
-      content: 'Mình đã nhận được lúc {{time}} ngày {{date}}. Mình sẽ xem và phản hồi sớm nhất nhé!',
-      is_favorite: false,
-      usage_count: 19,
-      updated_at: new Date().toISOString()
-    },
-    {
-      id: 's_10',
-      folder_id: 'f_daily',
-      title: 'Địa chỉ nhận hàng',
-      shortcut: '/diachi',
-      content: 'Địa chỉ: 123 Nguyễn Huệ, P. Bến Nghé, Q.1, TP.HCM\nNgười nhận: Anh A — SĐT: {{/sdt}}',
-      is_favorite: false,
-      usage_count: 11,
+      usage_count: 0,
       updated_at: new Date().toISOString()
     }
   ]
 };
 
 const DEFAULT_I18N_FOLDERS = {
-  f_work: { vi: 'Công việc', en: 'Work' },
-  f_daily: { vi: 'Hằng ngày', en: 'Daily' },
-  f_phone: { vi: 'Liên hệ', en: 'Contacts' },
-  f_ai: { vi: 'AI Prompts', en: 'AI Prompts' }
+  f_general: { vi: 'Chung', en: 'General' }
 };
 
 const DEFAULT_I18N_SNIPPETS = {
-  s_1: {
-    vi: { title: 'Tóm tắt văn bản ngắn gọn', content: 'Hãy tóm tắt nội dung sau thành 3 ý chính ngắn gọn, tập trung vào các việc cần làm tiếp theo:\n\n{{clipboard}}' },
-    en: { title: 'Quick text summary', content: 'Summarize the following content into 3 concise bullet points, focusing on actionable next steps:\n\n{{clipboard}}' }
-  },
-  s_2: {
-    vi: { title: 'Viết email lịch sự', content: 'Giúp tôi viết một email ngắn gọn, chuyên nghiệp gửi cho {{input:Người nhận}} về việc {{input:Chủ đề}}.\nYêu cầu: đi thẳng vào vấn đề, giọng văn lịch sự và có lời kết rõ ràng.' },
-    en: { title: 'Write a polite email', content: 'Help me write a concise, professional email to {{input:Recipient}} regarding {{input:Topic}}.\nRequirements: get straight to the point, keep a polite tone, and end with a clear sign-off.' }
-  },
-  s_3: {
-    vi: { title: 'Dịch Anh - Việt tự nhiên', content: 'Dịch đoạn văn sau sang tiếng Việt tự nhiên, dễ hiểu, giữ nguyên thuật ngữ chuyên ngành nếu cần:\n\n{{clipboard}}' },
-    en: { title: 'Natural translation', content: 'Translate the following text naturally and clearly, keeping technical terms intact where appropriate:\n\n{{clipboard}}' }
-  },
-  s_4: {
-    vi: { title: 'Gửi báo giá nhanh', content: 'Chào anh/chị {{input:Tên khách hàng}},\n\nEm gửi báo giá ngày {{date}} cho hạng mục {{input:Tên hạng mục}}.\nAnh/chị xem qua nhé, cần điều chỉnh gì nhắn em qua số {{/sdt}} ạ.' },
-    en: { title: 'Send quick quote', content: 'Hi {{input:Client name}},\n\nHere is the quote dated {{date}} for {{input:Item or scope}}.\nPlease take a look and let me know via {{/sdt}} if you need any adjustments.' }
-  },
-  s_5: {
-    vi: { title: 'Số tài khoản ngân hàng', content: 'Thông tin chuyển khoản:\n- Ngân hàng: Vietcombank\n- STK: 0123 4567 8999\n- Chủ TK: NGUYEN VAN A\n- Nội dung: {{input:Nội dung CK}}' },
-    en: { title: 'Bank account details', content: 'Bank transfer details:\n- Bank: Vietcombank\n- Account No.: 0123 4567 8999\n- Account Name: NGUYEN VAN A\n- Reference: {{input:Transfer note}}' }
-  },
-  s_6: {
-    vi: { title: 'Xác nhận lịch họp', content: 'Mình xác nhận lịch họp về {{input:Nội dung họp}} lúc {{input:Giờ họp}} ngày {{date}}.\nHẹn gặp mọi người đúng giờ nhé!' },
-    en: { title: 'Confirm meeting schedule', content: 'Confirming our meeting about {{input:Meeting topic}} at {{input:Time}} on {{date}}.\nSee everyone on time!' }
-  },
-  s_7: {
-    vi: { title: 'Số điện thoại cá nhân', content: '0909 123 456 (Zalo / Gọi trực tiếp)' },
-    en: { title: 'Personal phone number', content: '0909 123 456 (Zalo / Direct call)' }
-  },
-  s_8: {
-    vi: { title: 'Email công việc', content: 'lienhe@congty.vn' },
-    en: { title: 'Work email', content: 'lienhe@congty.vn' }
-  },
-  s_9: {
-    vi: { title: 'Đã nhận thông tin', content: 'Mình đã nhận được lúc {{time}} ngày {{date}}. Mình sẽ xem và phản hồi sớm nhất nhé!' },
-    en: { title: 'Info received', content: 'Got it at {{time}} on {{date}}. I will review and get back to you shortly!' }
-  },
-  s_10: {
-    vi: { title: 'Địa chỉ nhận hàng', content: 'Địa chỉ: 123 Nguyễn Huệ, P. Bến Nghé, Q.1, TP.HCM\nNgười nhận: Anh A — SĐT: {{/sdt}}' },
-    en: { title: 'Shipping address', content: 'Address: 123 Nguyen Hue, Ben Nghe Ward, District 1, HCMC\nRecipient: Alex — Phone: {{/sdt}}' }
+  s_example: {
+    vi: {
+      title: 'Mẫu ví dụ nhanh',
+      shortcut: '/vidu',
+      content: 'Xin chào {{input:Tên của bạn}}!\nHôm nay là ngày {{date}} (lúc {{time}}). Bạn có thể chỉnh sửa mẫu này hoặc nhấn "+ Tạo mới" để tạo cú pháp gõ tắt riêng.'
+    },
+    en: {
+      title: 'Quick example snippet',
+      shortcut: '/example',
+      content: 'Hello {{input:Your name}}!\nToday is {{date}} (at {{time}}). Edit this snippet or click "+ New" to create your own shortcut.'
+    }
   }
 };
 
@@ -910,6 +876,9 @@ function localizeUntouchedDefaults(lang) {
     if (!def) return;
     if (s.title === def.vi.title || s.title === def.en.title) {
       s.title = def[lang].title;
+    }
+    if (def.vi.shortcut && def.en.shortcut && (s.shortcut === def.vi.shortcut || s.shortcut === def.en.shortcut)) {
+      s.shortcut = def[lang].shortcut;
     }
     if (s.content === def.vi.content || s.content === def.en.content) {
       s.content = def[lang].content;
@@ -932,6 +901,12 @@ let isGuestBannerDismissed = false;
 function getStorageKeyForUser(user) {
   if (!user) return 'slashkey_v12_data_guest';
   return 'slashkey_v12_data_user_' + user.email.toLowerCase();
+}
+
+const LEGACY_SEED_IDS = new Set(['s_1', 's_2', 's_3', 's_4', 's_5', 's_6', 's_7', 's_8', 's_9', 's_10']);
+function isLegacyDefaultSeed(data) {
+  if (!data || !Array.isArray(data.snippets) || data.snippets.length !== 10) return false;
+  return data.snippets.every(s => s && LEGACY_SEED_IDS.has(s.id));
 }
 
 async function loadDataForCurrentUser() {
@@ -974,7 +949,20 @@ async function loadDataForCurrentUser() {
       if (raw) loaded = JSON.parse(raw);
     }
     if (loaded && Array.isArray(loaded.snippets)) {
-      state = loaded;
+      if (isLegacyDefaultSeed(loaded)) {
+        const fresh = cloneData(DEFAULT_DATA);
+        if (loaded.settings && typeof loaded.settings === 'object') {
+          fresh.settings = mergeIncomingSettings(loaded.settings);
+        }
+        state = fresh;
+        if (window.SFKStorage) {
+          await window.SFKStorage.saveAppState(storageKey, state);
+        } else {
+          safeSetItem(storageKey, JSON.stringify(state));
+        }
+      } else {
+        state = loaded;
+      }
     } else {
       state = cloneData(DEFAULT_DATA);
       if (window.SFKStorage) {
@@ -1048,7 +1036,6 @@ const els = {
   expanderToggleLabel: document.getElementById('expanderToggleLabel'),
   sandboxPausedBadge: document.getElementById('sandboxPausedBadge'),
   favBtn: document.getElementById('favBtn'),
-  copyBtn: document.getElementById('copyBtn'),
   deleteBtn: document.getElementById('deleteBtn'),
   editTitle: document.getElementById('editTitle'),
   editShortcut: document.getElementById('editShortcut'),
@@ -1094,10 +1081,10 @@ function applyLanguage() {
   });
 
   localizeUntouchedDefaults(currentLang);
-  els.copyBtn.innerHTML = `${ICONS.copy}<span>${escapeHtml(t('copyBtn'))}</span>`;
   els.saveStatus.textContent = t('saved');
   applyAccentColor();
   applyTheme();
+  applyExpandTriggerUI();
   renderExpanderToggle();
   renderAll();
 
@@ -1353,17 +1340,43 @@ function renderSnippetList() {
 
     const grp = state.folders.find(f => f.id === s.folder_id);
     const groupName = grp ? grp.name : '—';
+    const groupColor = grp ? (grp.color || (grp.id === 'f_general' ? 'blue' : '')) : '';
+    const groupColorAttr = groupColor ? ` data-group-color="${escapeHtml(groupColor)}"` : '';
 
     item.innerHTML = `
       <span class="drag-handle" title="${escapeHtml(t('dragHint'))}">${ICONS.drag}</span>
-      <span class="group-pill" title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</span>
+      <span class="group-pill"${groupColorAttr} title="${escapeHtml(groupName)}">${escapeHtml(groupName)}</span>
       <div class="snippet-main">
         <div class="snippet-title">${s.is_favorite ? ICONS.starFilled : ''}<span class="snippet-title-text">${escapeHtml(s.title || t('untitled'))}</span></div>
       </div>
       <div class="snippet-right">
         ${s.shortcut ? `<span class="shortcut-badge">${escapeHtml(s.shortcut)}</span>` : ''}
+        <div class="snippet-hover-actions">
+          <button type="button" class="snippet-row-btn row-duplicate-btn" title="${escapeHtml(t('duplicateBtnTitle'))}" aria-label="${escapeHtml(t('duplicateBtnTitle'))}">${ICONS.copy}</button>
+          <button type="button" class="snippet-row-btn row-delete-btn" title="${escapeHtml(t('deleteBtn'))}" aria-label="${escapeHtml(t('deleteBtn'))}">${ICONS.trash}</button>
+        </div>
       </div>
     `;
+
+    const dupBtn = item.querySelector('.row-duplicate-btn');
+    if (dupBtn) {
+      dupBtn.addEventListener('mousedown', e => e.stopPropagation());
+      dupBtn.addEventListener('click', async e => {
+        e.stopPropagation();
+        hideHoverPreview();
+        await duplicateSnippetById(s.id);
+      });
+    }
+
+    const delBtn = item.querySelector('.row-delete-btn');
+    if (delBtn) {
+      delBtn.addEventListener('mousedown', e => e.stopPropagation());
+      delBtn.addEventListener('click', async e => {
+        e.stopPropagation();
+        hideHoverPreview();
+        await deleteSnippetById(s.id);
+      });
+    }
 
     item.addEventListener('mouseenter', () => {
       if (!draggedSnippetId) showHoverPreview(s, item);
@@ -1585,6 +1598,7 @@ function renderEditor() {
 
   els.editTitle.value = snippet.title;
   els.editShortcut.value = snippet.shortcut;
+  setShortcutValidationError(null);
   els.editFolder.value = snippet.folder_id || '';
   els.editContent.innerHTML = getSnippetEditorHtml(snippet);
   syncEditableEmptyState(els.editContent);
@@ -1592,11 +1606,48 @@ function renderEditor() {
   updateFormatToolbarState();
 }
 
+function findLastTextNode(root) {
+  if (!root) return null;
+  if (root.nodeType === Node.TEXT_NODE) return root;
+  for (let i = root.childNodes.length - 1; i >= 0; i--) {
+    const found = findLastTextNode(root.childNodes[i]);
+    if (found) return found;
+  }
+  return null;
+}
+
+function getCaretTextNodeAndOffset(container) {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return null;
+  const range = sel.getRangeAt(0);
+  const node = range.startContainer;
+  if (!node || !container.contains(node)) return null;
+
+  if (node.nodeType === Node.TEXT_NODE) {
+    return { node, offset: range.startOffset };
+  }
+  if (node.nodeType === Node.ELEMENT_NODE) {
+    for (let i = range.startOffset - 1; i >= 0; i--) {
+      const textNode = findLastTextNode(node.childNodes[i]);
+      if (textNode) {
+        return { node: textNode, offset: (textNode.nodeValue || '').length };
+      }
+    }
+  }
+  return null;
+}
+
 function placeCaretAtEnd(el) {
   el.focus();
   const range = document.createRange();
-  range.selectNodeContents(el);
-  range.collapse(false);
+  const lastText = findLastTextNode(el);
+  if (lastText) {
+    range.setStart(lastText, (lastText.nodeValue || '').length);
+    range.collapse(true);
+  } else {
+    range.selectNodeContents(el);
+    range.collapse(false);
+  }
   const sel = window.getSelection();
   sel.removeAllRanges();
   sel.addRange(range);
@@ -1632,6 +1683,9 @@ function renderQuickLaunchStrip() {
       }
       syncEditableEmptyState(box);
       placeCaretAtEnd(box);
+      if (currentExpandTrigger === 'instant') {
+        tryExpandSandbox(null);
+      }
     };
   });
 }
@@ -1684,7 +1738,7 @@ async function startGoogleOAuth() {
     }
   } catch (err) {
     if (err && err.message !== 'AUTH_CANCELLED') {
-      alert(t('authFailedPrefix') + err.message);
+      showToast(t('authFailedPrefix') + err.message, 'error');
     }
   }
 }
@@ -1853,7 +1907,7 @@ function updateFormatToolbarState() {
   });
 }
 
-function execFormatCommand(cmd) {
+async function execFormatCommand(cmd) {
   if (els.editContent.getAttribute('contenteditable') !== 'true') return;
   restoreEditorSelection();
 
@@ -1866,11 +1920,24 @@ function execFormatCommand(cmd) {
   } else if (cmd === 'heading') {
     toggleBlockTag('h3');
   } else if (cmd === 'createLink') {
-    const sel = window.getSelection();
-    const existingLink = sel && sel.rangeCount ? findAncestorTag(sel.anchorNode, ['A']) : null;
+    const selBefore = window.getSelection();
+    const savedLinkRange = (selBefore && selBefore.rangeCount > 0) ? selBefore.getRangeAt(0).cloneRange() : null;
+    const existingLink = selBefore && selBefore.rangeCount ? findAncestorTag(selBefore.anchorNode, ['A']) : null;
     const defaultUrl = existingLink ? (existingLink.getAttribute('href') || 'https://') : 'https://';
-    const rawUrl = prompt(t('promptLinkUrl'), defaultUrl);
+    const rawUrl = await showPromptModal({
+      title: t('linkModalTitle'),
+      label: t('linkUrlLabel'),
+      placeholder: 'https://example.com',
+      defaultValue: defaultUrl,
+      confirmText: t('insertBtn')
+    });
     if (rawUrl === null) return;
+    els.editContent.focus();
+    const sel = window.getSelection();
+    if (savedLinkRange && sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedLinkRange);
+    }
     const trimmed = rawUrl.trim();
     if (!trimmed) {
       document.execCommand('unlink', false, null);
@@ -1965,6 +2032,42 @@ function insertTextIntoEditor(text) {
   scheduleSave();
 }
 
+function normalizeShortcutKey(sc) {
+  return String(sc || '').trim().toLowerCase();
+}
+
+function findDuplicateShortcutSnippet(shortcut, excludeId) {
+  const key = normalizeShortcutKey(shortcut);
+  if (!key) return null;
+  return state.snippets.find(s => s.id !== excludeId && normalizeShortcutKey(s.shortcut) === key) || null;
+}
+
+function generateUniqueShortcut(baseShortcut, excludeId = null) {
+  const raw = String(baseShortcut || '').trim();
+  if (!raw) return '';
+  if (!findDuplicateShortcutSnippet(raw, excludeId)) return raw;
+  const base = raw.replace(/\d+$/, '') || raw;
+  let n = 2;
+  while (findDuplicateShortcutSnippet(`${base}${n}`, excludeId)) n++;
+  return `${base}${n}`;
+}
+
+function setShortcutValidationError(message) {
+  const errEl = document.getElementById('shortcutError');
+  if (!els.editShortcut || !errEl) return;
+  if (message) {
+    els.editShortcut.classList.add('is-invalid');
+    els.editShortcut.setAttribute('aria-invalid', 'true');
+    errEl.textContent = message;
+    errEl.classList.add('show');
+  } else {
+    els.editShortcut.classList.remove('is-invalid');
+    els.editShortcut.removeAttribute('aria-invalid');
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+  }
+}
+
 function scheduleSave() {
   const snippet = state.snippets.find(s => s.id === activeSnippetId);
   if (!snippet) return;
@@ -1973,7 +2076,17 @@ function scheduleSave() {
   clearTimeout(saveTimer);
 
   snippet.title = els.editTitle.value;
-  snippet.shortcut = els.editShortcut.value.trim();
+  const candidateShortcut = els.editShortcut.value.trim();
+  const conflict = findDuplicateShortcutSnippet(candidateShortcut, snippet.id);
+  if (conflict) {
+    const msg = t('duplicateShortcutError')
+      .replace('{shortcut}', candidateShortcut)
+      .replace('{title}', conflict.title || t('untitled'));
+    setShortcutValidationError(msg);
+  } else {
+    setShortcutValidationError(null);
+    snippet.shortcut = candidateShortcut;
+  }
   snippet.folder_id = els.editFolder.value || null;
   const cleanHtml = sanitizeRichHtml(els.editContent.innerHTML);
   snippet.content_html = hasRichFormatting(cleanHtml) ? cleanHtml : '';
@@ -1992,6 +2105,23 @@ function scheduleSave() {
 ['input', 'change'].forEach(evt => {
   els.editTitle.addEventListener(evt, scheduleSave);
   els.editShortcut.addEventListener(evt, scheduleSave);
+});
+
+els.editShortcut.addEventListener('blur', () => {
+  const snippet = state.snippets.find(s => s.id === activeSnippetId);
+  if (!snippet) return;
+  const candidateShortcut = els.editShortcut.value.trim();
+  const conflict = findDuplicateShortcutSnippet(candidateShortcut, snippet.id);
+  if (conflict) {
+    els.editShortcut.value = snippet.shortcut || '';
+    setShortcutValidationError(null);
+    showToast(
+      t('duplicateShortcutReverted')
+        .replace('{shortcut}', candidateShortcut)
+        .replace('{title}', conflict.title || t('untitled')),
+      'error'
+    );
+  }
 });
 
 els.editContent.addEventListener('compositionstart', () => { isEditorComposing = true; });
@@ -2037,7 +2167,7 @@ document.getElementById('newSnippetBtn').onclick = async () => {
     id: uuid(),
     folder_id: (activeFilter !== 'all' && activeFilter !== 'favorites') ? activeFilter : (state.folders[0]?.id || null),
     title: t('newSnippetDefaultTitle'),
-    shortcut: '/new',
+    shortcut: generateUniqueShortcut('/new'),
     content: '',
     content_html: '',
     is_favorite: activeFilter === 'favorites',
@@ -2060,22 +2190,366 @@ els.favBtn.onclick = async () => {
   renderAll();
 };
 
-els.deleteBtn.onclick = async () => {
-  if (!activeSnippetId) return;
-  if (!confirm(t('confirmDelete'))) return;
-  state.snippets = state.snippets.filter(s => s.id !== activeSnippetId);
-  activeSnippetId = state.snippets[0]?.id || null;
+async function duplicateSnippetById(id) {
+  const idx = state.snippets.findIndex(s => s.id === id);
+  if (idx === -1) return;
+  const orig = state.snippets[idx];
+
+  const nextShortcut = orig.shortcut ? generateUniqueShortcut(orig.shortcut) : '';
+
+  const copy = {
+    ...cloneData(orig),
+    id: uuid(),
+    title: `${orig.title || t('untitled')} (${t('copySuffix')})`,
+    shortcut: nextShortcut,
+    is_favorite: false,
+    usage_count: 0,
+    updated_at: new Date().toISOString()
+  };
+
+  state.snippets.splice(idx + 1, 0, copy);
+  activeSnippetId = copy.id;
   await persistData();
   renderAll();
+}
+
+let jkToastTimer = null;
+function showToast(message, type = 'info') {
+  const toast = document.getElementById('jkToast');
+  const iconEl = document.getElementById('jkToastIcon');
+  const msgEl = document.getElementById('jkToastMsg');
+  if (!toast || !msgEl) return;
+
+  msgEl.textContent = message;
+  toast.classList.remove('is-success', 'is-error');
+  if (type === 'success') {
+    toast.classList.add('is-success');
+    if (iconEl) iconEl.innerHTML = ICONS.check;
+  } else if (type === 'error') {
+    toast.classList.add('is-error');
+    if (iconEl) iconEl.innerHTML = '<svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="7" x2="12" y2="13"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>';
+  } else {
+    if (iconEl) iconEl.innerHTML = ICONS.bolt;
+  }
+
+  toast.classList.add('open');
+  toast.setAttribute('aria-hidden', 'false');
+  clearTimeout(jkToastTimer);
+  jkToastTimer = setTimeout(() => {
+    toast.classList.remove('open');
+    toast.setAttribute('aria-hidden', 'true');
+  }, 3600);
+  toast.onclick = () => {
+    clearTimeout(jkToastTimer);
+    toast.classList.remove('open');
+    toast.setAttribute('aria-hidden', 'true');
+  };
+}
+
+let pendingConfirmResolve = null;
+function closeConfirmModal(result) {
+  const modal = document.getElementById('confirmModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  if (pendingConfirmResolve) {
+    const fn = pendingConfirmResolve;
+    pendingConfirmResolve = null;
+    fn(result);
+  }
+}
+
+function showConfirmModal({ title, messageHtml, confirmText }) {
+  const modal = document.getElementById('confirmModal');
+  const titleEl = document.getElementById('confirmModalTitle');
+  const msgEl = document.getElementById('confirmModalMessage');
+  const cancelBtn = document.getElementById('confirmModalCancel');
+  const okBtn = document.getElementById('confirmModalOk');
+  if (!modal || !titleEl || !msgEl) return Promise.resolve(false);
+
+  titleEl.textContent = title || t('confirmDeleteTitle');
+  msgEl.innerHTML = messageHtml || escapeHtml(t('confirmDelete'));
+  okBtn.textContent = confirmText || t('deleteBtn');
+  cancelBtn.textContent = t('cancelBtn');
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => okBtn.focus(), 20);
+
+  return new Promise(resolve => {
+    pendingConfirmResolve = resolve;
+    cancelBtn.onclick = () => closeConfirmModal(false);
+    okBtn.onclick = () => closeConfirmModal(true);
+    modal.onclick = e => {
+      if (e.target === modal) closeConfirmModal(false);
+    };
+    modal.onkeydown = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeConfirmModal(false);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        closeConfirmModal(true);
+      }
+    };
+  });
+}
+
+let pendingPromptResolve = null;
+function closePromptModal(result) {
+  const modal = document.getElementById('promptModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  if (pendingPromptResolve) {
+    const fn = pendingPromptResolve;
+    pendingPromptResolve = null;
+    fn(result);
+  }
+}
+
+function showPromptModal({ title, label, placeholder, defaultValue, confirmText }) {
+  const modal = document.getElementById('promptModal');
+  const titleEl = document.getElementById('promptModalTitle');
+  const labelEl = document.getElementById('promptModalLabel');
+  const inputEl = document.getElementById('promptModalInput');
+  const cancelBtn = document.getElementById('promptModalCancel');
+  const okBtn = document.getElementById('promptModalOk');
+  if (!modal || !inputEl) return Promise.resolve(null);
+
+  titleEl.textContent = title || '';
+  labelEl.textContent = label || '';
+  inputEl.placeholder = placeholder || '';
+  inputEl.value = defaultValue || '';
+  okBtn.textContent = confirmText || t('insertBtn');
+  cancelBtn.textContent = t('cancelBtn');
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => {
+    inputEl.focus();
+    inputEl.select();
+  }, 20);
+
+  return new Promise(resolve => {
+    pendingPromptResolve = resolve;
+    cancelBtn.onclick = () => closePromptModal(null);
+    okBtn.onclick = () => closePromptModal(inputEl.value);
+    modal.onclick = e => {
+      if (e.target === modal) closePromptModal(null);
+    };
+    modal.onkeydown = e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePromptModal(null);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        closePromptModal(inputEl.value);
+      }
+    };
+  });
+}
+
+async function deleteSnippetById(id) {
+  if (!id) return;
+  const target = state.snippets.find(s => s.id === id);
+  if (!target) return;
+  const chipHtml = `
+    <div>${escapeHtml(t('confirmDelete'))}</div>
+    <div class="confirm-snippet-chip">
+      <span>${escapeHtml(target.title || t('untitled'))}</span>
+      ${target.shortcut ? `<code>${escapeHtml(target.shortcut)}</code>` : ''}
+    </div>
+  `;
+  const ok = await showConfirmModal({
+    title: t('confirmDeleteTitle'),
+    messageHtml: chipHtml,
+    confirmText: t('deleteBtn')
+  });
+  if (!ok) return;
+  state.snippets = state.snippets.filter(s => s.id !== id);
+  if (activeSnippetId === id || !state.snippets.some(s => s.id === activeSnippetId)) {
+    activeSnippetId = state.snippets[0]?.id || null;
+  }
+  await persistData();
+  renderAll();
+}
+
+els.deleteBtn.onclick = async () => {
+  await deleteSnippetById(activeSnippetId);
 };
 
-async function createNewGroupFlow() {
-  const name = prompt(t('promptNewFolder'));
-  if (!name || !name.trim()) return null;
-  const folder = { id: uuid(), name: name.trim() };
-  state.folders.push(folder);
-  await persistData();
-  return folder;
+let pendingNewGroupResolve = null;
+let selectedNewGroupColor = 'yellow';
+
+function getUsedGroupColorsMap() {
+  const map = new Map();
+  (state.folders || []).forEach(f => {
+    const cid = f.color || (f.id === 'f_general' ? 'blue' : '');
+    if (!cid) return;
+    if (!map.has(cid)) map.set(cid, []);
+    map.get(cid).push(f.name || t('untitled'));
+  });
+  return map;
+}
+
+function suggestUnusedGroupColor(usedMap) {
+  for (const c of GROUP_COLORS) {
+    if (!usedMap.has(c.id)) return c.id;
+  }
+  // If all colors are taken, pick the one used by the fewest groups
+  let best = GROUP_COLORS[0].id;
+  let minCount = Infinity;
+  for (const c of GROUP_COLORS) {
+    const cnt = (usedMap.get(c.id) || []).length;
+    if (cnt < minCount) {
+      minCount = cnt;
+      best = c.id;
+    }
+  }
+  return best;
+}
+
+function updateNewGroupModalUI(usedMap) {
+  const nameInput = document.getElementById('newGroupNameInput');
+  const previewPill = document.getElementById('newGroupPreviewPill');
+  const colorNote = document.getElementById('groupColorNote');
+  const grid = document.getElementById('groupColorGrid');
+
+  if (previewPill) {
+    const typed = nameInput ? nameInput.value.trim() : '';
+    previewPill.textContent = typed || t('newGroupPreviewDefault');
+    previewPill.setAttribute('data-group-color', selectedNewGroupColor);
+  }
+
+  if (grid) {
+    grid.querySelectorAll('.group-color-btn').forEach(btn => {
+      const isActive = btn.dataset.groupColorOpt === selectedNewGroupColor;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-checked', String(isActive));
+    });
+  }
+
+  if (colorNote) {
+    const usedBy = usedMap.get(selectedNewGroupColor);
+    if (usedBy && usedBy.length > 0) {
+      const groupNames = usedBy.map(n => `"${n}"`).join(', ');
+      colorNote.textContent = t('groupColorUsedByNote').replace('{groups}', groupNames);
+      colorNote.classList.add('is-duplicate');
+    } else {
+      colorNote.textContent = t('groupColorSuggestedNote');
+      colorNote.classList.remove('is-duplicate');
+    }
+  }
+}
+
+function closeNewGroupModal(result) {
+  const modal = document.getElementById('newGroupModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  if (pendingNewGroupResolve) {
+    const fn = pendingNewGroupResolve;
+    pendingNewGroupResolve = null;
+    fn(result);
+  }
+}
+
+function createNewGroupFlow() {
+  const modal = document.getElementById('newGroupModal');
+  const nameInput = document.getElementById('newGroupNameInput');
+  const nameError = document.getElementById('newGroupNameError');
+  const grid = document.getElementById('groupColorGrid');
+  const cancelBtn = document.getElementById('newGroupCancelBtn');
+  const confirmBtn = document.getElementById('newGroupConfirmBtn');
+
+  if (!modal || !nameInput || !grid) return Promise.resolve(null);
+
+  const usedMap = getUsedGroupColorsMap();
+  selectedNewGroupColor = suggestUnusedGroupColor(usedMap);
+
+  nameInput.value = '';
+  if (nameError) {
+    nameError.textContent = '';
+    nameError.classList.remove('show');
+  }
+
+  grid.innerHTML = GROUP_COLORS.map(c => {
+    const label = currentLang === 'vi' ? c.labelVi : c.labelEn;
+    const usedBy = usedMap.get(c.id);
+    const usedTitle = usedBy && usedBy.length
+      ? ` title="${escapeHtml(t('groupColorUsedTitle').replace('{groups}', usedBy.join(', ')))}"`
+      : '';
+    const usedDot = usedBy && usedBy.length
+      ? '<span class="group-color-used-tag" aria-hidden="true"></span>'
+      : '';
+    return `
+      <button type="button" class="group-color-btn" role="radio" aria-checked="false" data-group-color-opt="${c.id}"${usedTitle}>
+        <span class="group-color-left">
+          <span class="accent-dot" style="background: ${c.hex};"></span>
+          <span class="group-color-label">${escapeHtml(label)}</span>
+        </span>
+        ${usedDot}
+      </button>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('.group-color-btn').forEach(btn => {
+    btn.onclick = () => {
+      selectedNewGroupColor = btn.dataset.groupColorOpt;
+      updateNewGroupModalUI(usedMap);
+    };
+  });
+
+  nameInput.oninput = () => {
+    if (nameError && nameInput.value.trim()) {
+      nameError.classList.remove('show');
+    }
+    updateNewGroupModalUI(usedMap);
+  };
+
+  updateNewGroupModalUI(usedMap);
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  setTimeout(() => nameInput.focus(), 20);
+
+  return new Promise(resolve => {
+    pendingNewGroupResolve = resolve;
+
+    const handleConfirm = async () => {
+      const trimmed = nameInput.value.trim();
+      if (!trimmed) {
+        if (nameError) {
+          nameError.textContent = t('newGroupNameRequired');
+          nameError.classList.add('show');
+        }
+        nameInput.focus();
+        return;
+      }
+      const folder = { id: uuid(), name: trimmed, color: selectedNewGroupColor };
+      state.folders.push(folder);
+      await persistData();
+      closeNewGroupModal(folder);
+    };
+
+    cancelBtn.onclick = () => closeNewGroupModal(null);
+    confirmBtn.onclick = handleConfirm;
+    modal.onclick = e => {
+      if (e.target === modal) closeNewGroupModal(null);
+    };
+    modal.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleConfirm();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeNewGroupModal(null);
+      }
+    };
+  });
 }
 
 document.querySelectorAll('.var-chip').forEach(btn => {
@@ -2472,87 +2946,99 @@ els.varModal.addEventListener('keydown', e => {
   }
 });
 
-els.copyBtn.onclick = async () => {
-  const snippet = state.snippets.find(s => s.id === activeSnippetId);
-  if (!snippet) return;
-  const resolved = await resolveSnippetRich(snippet);
-  if (resolved === null) return;
-
-  let copiedRich = false;
-  if (resolved.isRich && navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem === 'function') {
-    try {
-      const item = new ClipboardItem({
-        'text/html': new Blob([resolved.html], { type: 'text/html' }),
-        'text/plain': new Blob([resolved.plain], { type: 'text/plain' })
-      });
-      await navigator.clipboard.write([item]);
-      copiedRich = true;
-    } catch (e) {}
-  }
-  if (!copiedRich) {
-    await navigator.clipboard.writeText(resolved.plain);
-  }
-
-  els.copyBtn.innerHTML = `${ICONS.check}<span>${escapeHtml(t('copiedBtn'))}</span>`;
-  setTimeout(() => (els.copyBtn.innerHTML = `${ICONS.copy}<span>${escapeHtml(t('copyBtn'))}</span>`), 1500);
-};
-
 syncEditableEmptyState(els.sandboxInput);
-els.sandboxInput.addEventListener('input', () => syncEditableEmptyState(els.sandboxInput));
 
-els.sandboxInput.addEventListener('keydown', async e => {
-  if (!isExpanderEnabled) return;
-  if (e.key !== ' ' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+let isSandboxExpanding = false;
+let isSandboxComposing = false;
 
-  const sel = window.getSelection();
-  if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return;
-  const range = sel.getRangeAt(0);
-  const node = range.startContainer;
-  if (!node || node.nodeType !== Node.TEXT_NODE || !els.sandboxInput.contains(node)) return;
+async function tryExpandSandbox(spaceKeyEvent) {
+  if (!isExpanderEnabled || isSandboxExpanding) return;
 
-  const offset = range.startOffset;
-  const textBefore = (node.nodeValue || '').slice(0, offset);
-  const match = textBefore.match(/(?:^|\s|\u00A0)(\S+)$/);
+  const caret = getCaretTextNodeAndOffset(els.sandboxInput);
+  if (!caret) return;
+
+  const { node, offset } = caret;
+  const rawBefore = (node.nodeValue || '').slice(0, offset);
+  const cleanedBefore = rawBefore.replace(/[\u200B\u200C\u200D\uFEFF]/g, '');
+  const match = cleanedBefore.match(/(?:^|\s|\u00A0)(\S+)$/);
   if (!match) return;
 
   const typedToken = match[1];
   const found = state.snippets.find(s => s.shortcut && s.shortcut === typedToken);
   if (!found) return;
 
-  e.preventDefault();
-  const startOffset = offset - typedToken.length;
-  const resolved = await resolveSnippetRich(found);
-  if (resolved === null) return;
-
-  els.sandboxInput.focus();
-  const replaceRange = document.createRange();
-  replaceRange.setStart(node, startOffset);
-  replaceRange.setEnd(node, offset);
-  sel.removeAllRanges();
-  sel.addRange(replaceRange);
-
-  let inserted = false;
+  if (spaceKeyEvent) spaceKeyEvent.preventDefault();
+  isSandboxExpanding = true;
   try {
-    if (resolved.isRich) {
-      inserted = document.execCommand('insertHTML', false, resolved.html);
-    } else {
-      inserted = document.execCommand('insertText', false, resolved.plain);
+    let rawStart = offset;
+    let remaining = typedToken.length;
+    while (rawStart > 0 && remaining > 0) {
+      rawStart--;
+      if (!/[\u200B\u200C\u200D\uFEFF]/.test(rawBefore[rawStart])) {
+        remaining--;
+      }
     }
-  } catch (err) {
-    inserted = false;
-  }
-  if (!inserted) {
-    replaceRange.deleteContents();
-    if (resolved.isRich) {
-      const tpl = document.createElement('template');
-      tpl.innerHTML = resolved.html;
-      replaceRange.insertNode(tpl.content);
-    } else {
-      replaceRange.insertNode(document.createTextNode(resolved.plain));
+    const startOffset = rawStart;
+    const resolved = await resolveSnippetRich(found);
+    if (resolved === null) return;
+
+    els.sandboxInput.focus();
+    const sel = window.getSelection();
+    const replaceRange = document.createRange();
+    replaceRange.setStart(node, startOffset);
+    replaceRange.setEnd(node, offset);
+    sel.removeAllRanges();
+    sel.addRange(replaceRange);
+
+    let inserted = false;
+    try {
+      if (resolved.isRich) {
+        inserted = document.execCommand('insertHTML', false, resolved.html);
+      } else {
+        inserted = document.execCommand('insertText', false, resolved.plain);
+      }
+    } catch (err) {
+      inserted = false;
     }
-    placeCaretAtEnd(els.sandboxInput);
+    if (!inserted) {
+      replaceRange.deleteContents();
+      if (resolved.isRich) {
+        const tpl = document.createElement('template');
+        tpl.innerHTML = resolved.html;
+        replaceRange.insertNode(tpl.content);
+      } else {
+        replaceRange.insertNode(document.createTextNode(resolved.plain));
+      }
+      placeCaretAtEnd(els.sandboxInput);
+    }
+    syncEditableEmptyState(els.sandboxInput);
+  } finally {
+    isSandboxExpanding = false;
   }
+}
+
+els.sandboxInput.addEventListener('compositionstart', () => { isSandboxComposing = true; });
+els.sandboxInput.addEventListener('compositionend', () => {
+  isSandboxComposing = false;
   syncEditableEmptyState(els.sandboxInput);
+  if (currentExpandTrigger === 'instant') {
+    tryExpandSandbox(null);
+  }
+});
+
+els.sandboxInput.addEventListener('input', e => {
+  syncEditableEmptyState(els.sandboxInput);
+  if (currentExpandTrigger !== 'instant') return;
+  if (isSandboxComposing || e.isComposing || isSandboxExpanding) return;
+  if (e.inputType && e.inputType.startsWith('delete')) return;
+  tryExpandSandbox(null);
+});
+
+els.sandboxInput.addEventListener('keydown', async e => {
+  if (!isExpanderEnabled) return;
+  if (currentExpandTrigger !== 'space') return;
+  if (e.key !== ' ' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  await tryExpandSandbox(e);
 });
 
 document.getElementById('clearSandboxBtn').onclick = () => {
@@ -2701,17 +3187,35 @@ document.getElementById('importReplaceBtn').onclick = async () => {
   const shouldApplySettings = Boolean(incoming.settings && importApplySettingsCheck.checked);
   closeImportConfirmModal();
 
+  const seenImportShortcuts = new Set();
+  const dedupedSnippets = Array.isArray(incoming.snippets)
+    ? incoming.snippets.map(s => {
+        let sc = String(s.shortcut || '').trim();
+        if (sc) {
+          let key = normalizeShortcutKey(sc);
+          if (seenImportShortcuts.has(key)) {
+            const base = sc.replace(/\d+$/, '') || sc;
+            let n = 2;
+            while (seenImportShortcuts.has(normalizeShortcutKey(`${base}${n}`))) n++;
+            sc = `${base}${n}`;
+            key = normalizeShortcutKey(sc);
+          }
+          seenImportShortcuts.add(key);
+        }
+        return {
+          ...s,
+          shortcut: sc,
+          is_favorite: Boolean(s.is_favorite)
+        };
+      })
+    : [];
+
   state = {
     settings: shouldApplySettings
       ? mergeIncomingSettings(incoming.settings)
       : buildCurrentSettingsSnapshot(),
     folders: Array.isArray(incoming.folders) ? incoming.folders : [],
-    snippets: Array.isArray(incoming.snippets)
-      ? incoming.snippets.map(s => ({
-          ...s,
-          is_favorite: Boolean(s.is_favorite)
-        }))
-      : []
+    snippets: dedupedSnippets
   };
   activeFilter = 'all';
   activeSnippetId = state.snippets[0]?.id || null;
@@ -2721,7 +3225,7 @@ document.getElementById('importReplaceBtn').onclick = async () => {
   }
   await persistData();
   renderAll();
-  alert(t('importReplaceSuccess').replace('{count}', state.snippets.length));
+  showToast(t('importReplaceSuccess').replace('{count}', state.snippets.length), 'success');
 };
 
 // Merge Safely (Keeps existing data, adds non-duplicate groups & snippets with is_favorite preserved)
@@ -2742,7 +3246,7 @@ document.getElementById('importMergeBtn').onclick = async () => {
       folderIdMap.set(incFolder.id, existing.id);
     } else {
       const newId = state.folders.some(f => f.id === incFolder.id) ? uuid() : (incFolder.id || uuid());
-      state.folders.push({ id: newId, name: incFolder.name.trim() });
+      state.folders.push({ id: newId, name: incFolder.name.trim(), color: incFolder.color || '' });
       folderIdMap.set(incFolder.id, newId);
     }
   });
@@ -2793,10 +3297,11 @@ document.getElementById('importMergeBtn').onclick = async () => {
 
   await persistData();
   renderAll();
-  alert(
+  showToast(
     t('importMergeSuccess')
       .replace('{added}', addedCount)
-      .replace('{skipped}', skippedCount)
+      .replace('{skipped}', skippedCount),
+    'success'
   );
 };
 
@@ -2807,7 +3312,7 @@ importModal.addEventListener('keydown', e => {
 function importJsonFile(file) {
   if (!file) return;
   if (!file.name.toLowerCase().endsWith('.json') && file.type !== 'application/json') {
-    alert(t('dropJsonOnly'));
+    showToast(t('dropJsonOnly'), 'error');
     return;
   }
   const reader = new FileReader();
@@ -2817,10 +3322,10 @@ function importJsonFile(file) {
       if (Array.isArray(parsed.snippets) && Array.isArray(parsed.folders)) {
         openImportConfirmModal(file.name, parsed);
       } else {
-        alert(t('importInvalid'));
+        showToast(t('importInvalid'), 'error');
       }
     } catch {
-      alert(t('importError'));
+      showToast(t('importError'), 'error');
     }
   };
   reader.readAsText(file);

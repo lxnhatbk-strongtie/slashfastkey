@@ -16,8 +16,9 @@
   const GUEST_STATE_KEY = 'slashkey_v12_data_guest';
   let activeState = {
     settings: {
-      language: 'vi',
+      language: 'en',
       expander_enabled: true,
+      expand_trigger: 'instant',
       date_format: 'locale',
       custom_date_format: 'DD/MM/YYYY',
       time_format: '24h',
@@ -65,8 +66,9 @@
   function getSettings() {
     return Object.assign(
       {
-        language: 'vi',
+        language: 'en',
         expander_enabled: true,
+        expand_trigger: 'instant',
         date_format: 'locale',
         custom_date_format: 'DD/MM/YYYY',
         time_format: '24h',
@@ -452,119 +454,155 @@
   }
 
   let expanding = false;
+  let isComposing = false;
+
+  async function tryExpandAtTarget(target, spaceEvent) {
+    if (expanding) return;
+    const cfg = getSettings();
+    if (cfg.expander_enabled === false) return;
+
+    // Case 1: Standard <input> / <textarea>
+    if (isTextInput(target)) {
+      const cursor = target.selectionStart;
+      if (typeof cursor !== 'number' || cursor !== target.selectionEnd) return;
+      const before = target.value.slice(0, cursor);
+      const match = before.match(/(?:^|[\s\u00A0\u200B\uFEFF])([^\s\u00A0\u200B\uFEFF]+)$/);
+      if (!match) return;
+
+      const token = match[1];
+      const snippet = findMatchingSnippet(token);
+      if (!snippet) return;
+
+      if (spaceEvent) {
+        spaceEvent.preventDefault();
+        spaceEvent.stopPropagation();
+        spaceEvent.stopImmediatePropagation();
+      }
+      expanding = true;
+      try {
+        const startIdx = cursor - token.length;
+        const resolved = await resolveSnippet(snippet);
+        if (resolved === null) return;
+        const nextVal = target.value.slice(0, startIdx) + resolved.plain + target.value.slice(cursor);
+        target.focus();
+        setNativeValue(target, nextVal);
+        const nextPos = startIdx + resolved.plain.length;
+        target.selectionStart = target.selectionEnd = nextPos;
+      } finally {
+        expanding = false;
+      }
+      return;
+    }
+
+    // Case 2: Rich [contenteditable="true"] editors (Gemini Quill, Gmail, ChatGPT, Zalo Web, Messenger, Notion, Slack...)
+    const ceHost = findContentEditableHost(target);
+    if (ceHost) {
+      const root = target && typeof target.getRootNode === 'function' ? target.getRootNode() : document;
+      const sel = (root && typeof root.getSelection === 'function' ? root.getSelection() : null) || window.getSelection();
+      if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return;
+      const caretInfo = resolveTextNodeAtCaret(sel.getRangeAt(0));
+      if (!caretInfo) return;
+
+      const { node, offset } = caretInfo;
+      const textBefore = (node.nodeValue || '').slice(0, offset);
+      const match = textBefore.match(/(?:^|[\s\u00A0\u200B\uFEFF])([^\s\u00A0\u200B\uFEFF]+)$/);
+      if (!match) return;
+
+      const token = match[1];
+      const snippet = findMatchingSnippet(token);
+      if (!snippet) return;
+
+      if (spaceEvent) {
+        spaceEvent.preventDefault();
+        spaceEvent.stopPropagation();
+        spaceEvent.stopImmediatePropagation();
+      }
+      expanding = true;
+      const startOffset = offset - token.length;
+      try {
+        const resolved = await resolveSnippet(snippet);
+        if (resolved === null) return;
+
+        ceHost.focus();
+        const replaceRange = document.createRange();
+        replaceRange.setStart(node, startOffset);
+        replaceRange.setEnd(node, offset);
+        sel.removeAllRanges();
+        sel.addRange(replaceRange);
+
+        let inserted = false;
+        try {
+          if (resolved.isRich) {
+            inserted = document.execCommand('insertHTML', false, resolved.html);
+          } else {
+            inserted = document.execCommand('insertText', false, resolved.plain);
+          }
+        } catch (err) {
+          inserted = false;
+        }
+        if (!inserted) {
+          replaceRange.deleteContents();
+          if (resolved.isRich) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = resolved.html;
+            const lastNode = tpl.content.lastChild;
+            replaceRange.insertNode(tpl.content);
+            if (lastNode) {
+              replaceRange.setStartAfter(lastNode);
+              replaceRange.collapse(true);
+            }
+          } else {
+            const textNode = document.createTextNode(resolved.plain);
+            replaceRange.insertNode(textNode);
+            replaceRange.setStartAfter(textNode);
+            replaceRange.collapse(true);
+          }
+          sel.removeAllRanges();
+          sel.addRange(replaceRange);
+        }
+        // Notify Angular/Quill (Gemini) and React frameworks that content changed
+        ceHost.dispatchEvent(new Event('input', { bubbles: true }));
+      } finally {
+        expanding = false;
+      }
+    }
+  }
+
+  document.addEventListener('compositionstart', () => { isComposing = true; }, true);
+  document.addEventListener(
+    'compositionend',
+    e => {
+      isComposing = false;
+      const cfg = getSettings();
+      if ((cfg.expand_trigger || 'instant') !== 'instant') return;
+      const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
+      tryExpandAtTarget(target, null);
+    },
+    true
+  );
+
+  document.addEventListener(
+    'input',
+    e => {
+      if (expanding || isComposing || e.isComposing) return;
+      if (e.inputType && e.inputType.startsWith('delete')) return;
+      const cfg = getSettings();
+      if ((cfg.expand_trigger || 'instant') !== 'instant') return;
+      const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
+      tryExpandAtTarget(target, null);
+    },
+    true
+  );
 
   document.addEventListener(
     'keydown',
     async e => {
       if (expanding) return;
       if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-
       const cfg = getSettings();
-      if (cfg.expander_enabled === false) return;
-
+      if ((cfg.expand_trigger || 'instant') !== 'space') return;
       const target = (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
-
-      // Case 1: Standard <input> / <textarea>
-      if (isTextInput(target)) {
-        const cursor = target.selectionStart;
-        if (typeof cursor !== 'number' || cursor !== target.selectionEnd) return;
-        const before = target.value.slice(0, cursor);
-        const match = before.match(/(?:^|[\s\u00A0\u200B\uFEFF])([^\s\u00A0\u200B\uFEFF]+)$/);
-        if (!match) return;
-
-        const token = match[1];
-        const snippet = findMatchingSnippet(token);
-        if (!snippet) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        expanding = true;
-        try {
-          const startIdx = cursor - token.length;
-          const resolved = await resolveSnippet(snippet);
-          if (resolved === null) return;
-          const nextVal = target.value.slice(0, startIdx) + resolved.plain + target.value.slice(cursor);
-          target.focus();
-          setNativeValue(target, nextVal);
-          const nextPos = startIdx + resolved.plain.length;
-          target.selectionStart = target.selectionEnd = nextPos;
-        } finally {
-          expanding = false;
-        }
-        return;
-      }
-
-      // Case 2: Rich [contenteditable="true"] editors (Gemini Quill, Gmail, ChatGPT, Zalo Web, Messenger, Notion, Slack...)
-      const ceHost = findContentEditableHost(target);
-      if (ceHost) {
-        const root = target && typeof target.getRootNode === 'function' ? target.getRootNode() : document;
-        const sel = (root && typeof root.getSelection === 'function' ? root.getSelection() : null) || window.getSelection();
-        if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return;
-        const caretInfo = resolveTextNodeAtCaret(sel.getRangeAt(0));
-        if (!caretInfo) return;
-
-        const { node, offset } = caretInfo;
-        const textBefore = (node.nodeValue || '').slice(0, offset);
-        const match = textBefore.match(/(?:^|[\s\u00A0\u200B\uFEFF])([^\s\u00A0\u200B\uFEFF]+)$/);
-        if (!match) return;
-
-        const token = match[1];
-        const snippet = findMatchingSnippet(token);
-        if (!snippet) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        expanding = true;
-        const startOffset = offset - token.length;
-        try {
-          const resolved = await resolveSnippet(snippet);
-          if (resolved === null) return;
-
-          ceHost.focus();
-          const replaceRange = document.createRange();
-          replaceRange.setStart(node, startOffset);
-          replaceRange.setEnd(node, offset);
-          sel.removeAllRanges();
-          sel.addRange(replaceRange);
-
-          let inserted = false;
-          try {
-            if (resolved.isRich) {
-              inserted = document.execCommand('insertHTML', false, resolved.html);
-            } else {
-              inserted = document.execCommand('insertText', false, resolved.plain);
-            }
-          } catch (err) {
-            inserted = false;
-          }
-          if (!inserted) {
-            replaceRange.deleteContents();
-            if (resolved.isRich) {
-              const tpl = document.createElement('template');
-              tpl.innerHTML = resolved.html;
-              const lastNode = tpl.content.lastChild;
-              replaceRange.insertNode(tpl.content);
-              if (lastNode) {
-                replaceRange.setStartAfter(lastNode);
-                replaceRange.collapse(true);
-              }
-            } else {
-              const textNode = document.createTextNode(resolved.plain);
-              replaceRange.insertNode(textNode);
-              replaceRange.setStartAfter(textNode);
-              replaceRange.collapse(true);
-            }
-            sel.removeAllRanges();
-            sel.addRange(replaceRange);
-          }
-          // Notify Angular/Quill (Gemini) and React frameworks that content changed
-          ceHost.dispatchEvent(new Event('input', { bubbles: true }));
-        } finally {
-          expanding = false;
-        }
-      }
+      await tryExpandAtTarget(target, e);
     },
     true
   );
