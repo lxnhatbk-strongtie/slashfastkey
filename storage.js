@@ -11,7 +11,26 @@
     Boolean(chrome.storage && chrome.storage.local);
   const hasChromeSync =
     isExtension && Boolean(chrome.storage && chrome.storage.sync);
-  const isDesktop = typeof window.__TAURI__ !== 'undefined';
+  let isLocalDesktop = false;
+  let desktopToken = '';
+  try {
+    if (
+      window.location &&
+      (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')
+    ) {
+      const params = new URLSearchParams(window.location.search || '');
+      const urlToken = params.get('sfk_token') || '';
+      if (urlToken) {
+        window.sessionStorage.setItem('sfk_desktop_token', urlToken);
+      }
+      if (params.get('sfk_desktop') === '1' || window.sessionStorage.getItem('sfk_desktop_mode') === '1') {
+        isLocalDesktop = true;
+        window.sessionStorage.setItem('sfk_desktop_mode', '1');
+        desktopToken = urlToken || window.sessionStorage.getItem('sfk_desktop_token') || '';
+      }
+    }
+  } catch (e) {}
+  const isDesktop = typeof window.__TAURI__ !== 'undefined' || isLocalDesktop;
   const env = isDesktop ? 'desktop' : isExtension ? 'extension' : 'web';
 
   const SYNC_PREFIX = 'sfk_sync_v1_';
@@ -160,7 +179,48 @@
     }
   }
 
+  async function loadFromDesktopBridge(storageKey) {
+    if (!isLocalDesktop) return null;
+    try {
+      const res = await fetch('/__sfk_desktop/state?key=' + encodeURIComponent(storageKey), {
+        cache: 'no-store',
+        headers: desktopToken ? { 'X-SFK-Token': desktopToken } : {}
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && typeof data === 'object' && Array.isArray(data.snippets) ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function saveToDesktopBridge(storageKey, stateObj) {
+    if (!isLocalDesktop) return false;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (desktopToken) headers['X-SFK-Token'] = desktopToken;
+      const res = await fetch('/__sfk_desktop/state', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ key: storageKey, state: stateObj })
+      });
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function loadAppState(storageKey) {
+    if (isLocalDesktop) {
+      const desktopState = await loadFromDesktopBridge(storageKey);
+      if (desktopState) {
+        try {
+          setItem(storageKey, JSON.stringify(desktopState));
+        } catch (e) {}
+        return desktopState;
+      }
+    }
+
     if (isExtension) {
       const localRes = await chromeLocalGet([storageKey, ACTIVE_STATE_KEY]);
       if (localRes[storageKey] && typeof localRes[storageKey] === 'object') {
@@ -196,6 +256,10 @@
     try {
       setItem(storageKey, JSON.stringify(stateObj));
     } catch (e) {}
+
+    if (isLocalDesktop) {
+      await saveToDesktopBridge(storageKey, stateObj);
+    }
 
     if (isExtension) {
       await chromeLocalSet({

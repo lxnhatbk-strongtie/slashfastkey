@@ -2,3 +2,8 @@
 .DS_Store
 Thumbs.db
 *.log
+desktop/__pycache__/
+desktop/build/
+desktop/*.spec
+desktop/*.ico
+dist/*.exe
