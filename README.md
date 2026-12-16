@@ -79,3 +79,10 @@ window.SFK_CONFIG = {
 - `content.js` — Engine gõ tắt trên mọi website (kèm hộp điền biến động Shadow DOM)
 - `background.js` — Service Worker mở tab/Side Panel & khởi tạo dữ liệu mẫu
 - `icons/` — Bộ icon PNG (`16`, `48`, `128`)
+
+---
+
+## 4. Giấy phép (License)
+
+Dự án được phát hành theo giấy phép **MIT License** — xem chi tiết tại file [LICENSE](./LICENSE).
+Copyright © 2026 **Lee Spring Japan (lxnhat)**.
