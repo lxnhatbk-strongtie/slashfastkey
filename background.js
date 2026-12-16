@@ -8,6 +8,7 @@ const GUEST_KEY = 'slashkey_v12_data_guest';
 const SEED_DATA = {
   settings: {
     language: 'en',
+    ui_style: 'jellykit',
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,

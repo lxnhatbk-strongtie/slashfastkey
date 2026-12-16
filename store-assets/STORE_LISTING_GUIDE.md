@@ -26,15 +26,15 @@ Expand /shortcuts with Space on any website. Supports rich text (bold, italic, l
 ```
 SlashFastKey is a fast, local-first text expander and AI prompt manager built right into your browser.
 
-Type any custom /shortcut followed by Space on Gmail, Gemini, ChatGPT, Notion, Zalo Web, Messenger, Slack, and virtually any website to expand full templates instantly.
+Type any custom /shortcut followed by Space in email clients, messaging apps, AI chat tools, online documents, and other web text fields to expand full templates instantly.
 
 KEY FEATURES
 • Instant /shortcut + Space expansion across websites (standard inputs, textareas, and rich contenteditable editors).
-• Rich Text Formatting: Bold, Italic, Underline, Strikethrough, Highlight, Inline Code, Bulleted Lists, Numbered Lists, Blockquotes, Headings, and Links — preserved when expanding into rich editors or copying to clipboard.
+• Rich Text Formatting: Format snippets with bold, italic, underline, lists, headings, inline code, blockquotes, and links — preserved when expanding into rich editors or copying to clipboard.
 • Dynamic Variables: Automatically insert {{date}}, {{time}} (with custom formats), {{clipboard}}, and interactive {{input:Field}} quick-fill forms right on the active page.
 • Nested Snippets: Reuse saved snippets inside other templates with {{/shortcut}} syntax and live { / autocomplete.
 • Organize Effortlessly: Group snippets by category, star favorites, sort columns, drag-and-drop to reorder, and search instantly with Ctrl+K.
-• Customizable Interface: Light / Dark / Auto themes, 6 primary accent colors (Orange, Green, Yellow, Blue, Red, Black), bilingual Vietnamese & English UI, plus Side Panel mode.
+• Customizable Interface: Light, Dark, and Auto themes with 6 accent colors, bilingual Vietnamese & English UI, plus Side Panel mode.
 • Privacy-First & Zero Tracking: All snippets are stored locally and synced automatically via Chrome Sync (chrome.storage.sync). Export or drag-and-drop JSON backups anytime.
 
 SHORTCUTS

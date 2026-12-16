@@ -470,6 +470,32 @@
         <div class="settings-section">
           <div class="settings-section-title" data-i18n="secAppearanceLang">Giao diện & Ngôn ngữ</div>
 
+          <div class="settings-row settings-row-col">
+            <span class="settings-row-label" data-i18n="settingUiStyleLabel">Interface style</span>
+            <div class="ui-style-picker" id="uiStylePicker" role="radiogroup" aria-label="Interface style">
+              <button type="button" class="ui-style-card active" data-ui-style-opt="jellykit" role="radio" aria-checked="true">
+                <span class="ui-style-preview ui-style-preview-jelly" aria-hidden="true">
+                  <span class="uip-bar"></span>
+                  <span class="uip-pill"></span>
+                </span>
+                <span class="ui-style-meta">
+                  <span class="ui-style-name" data-i18n="uiStyleJellykit">Jellykit</span>
+                  <span class="ui-style-sub" data-i18n="uiStyleJellykitSub">Bold & tactile</span>
+                </span>
+              </button>
+              <button type="button" class="ui-style-card" data-ui-style-opt="apple" role="radio" aria-checked="false">
+                <span class="ui-style-preview ui-style-preview-apple" aria-hidden="true">
+                  <span class="uip-bar"></span>
+                  <span class="uip-pill"></span>
+                </span>
+                <span class="ui-style-meta">
+                  <span class="ui-style-name" data-i18n="uiStyleApple">Apple</span>
+                  <span class="ui-style-sub" data-i18n="uiStyleAppleSub">Clean iOS / macOS</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <div class="settings-row">
             <span class="settings-row-label" data-i18n="settingLanguageLabel">Ngôn ngữ</span>
             <div class="jk-dropdown" id="modalLangDropdown" data-dropdown-type="lang">

@@ -182,6 +182,11 @@ const I18N = {
     settingsBtnTitle: 'Cài đặt',
     settingsModalTitle: 'Cài đặt',
     secAppearanceLang: 'Giao diện & Ngôn ngữ',
+    settingUiStyleLabel: 'Phong cách giao diện',
+    uiStyleJellykit: 'Jellykit',
+    uiStyleJellykitSub: 'Viền đậm & nổi khối',
+    uiStyleApple: 'Apple',
+    uiStyleAppleSub: 'Tối giản iOS / macOS',
     secDynamicVars: 'Cài đặt chèn biến động',
     settingLanguageLabel: 'Ngôn ngữ',
     settingThemeLabel: 'Chế độ sáng / tối',
@@ -381,6 +386,11 @@ const I18N = {
     settingsBtnTitle: 'Settings',
     settingsModalTitle: 'Settings',
     secAppearanceLang: 'Appearance & Language',
+    settingUiStyleLabel: 'Interface style',
+    uiStyleJellykit: 'Jellykit',
+    uiStyleJellykitSub: 'Bold & tactile',
+    uiStyleApple: 'Apple',
+    uiStyleAppleSub: 'Clean iOS / macOS',
     secDynamicVars: 'Dynamic Variable Settings',
     settingLanguageLabel: 'Language',
     settingThemeLabel: 'Light / Dark mode',
@@ -450,6 +460,7 @@ function t(key) {
 // 2. THEME, ACCENT COLOR & CUSTOM JELLYKIT DROPDOWNS
 // ==========================================
 const VALID_ACCENTS = ['orange', 'green', 'yellow', 'blue', 'red', 'black'];
+const VALID_UI_STYLES = ['jellykit', 'apple'];
 const GROUP_COLORS = [
   { id: 'blue',   hex: '#8196F5', labelVi: 'Xanh dương', labelEn: 'Blue' },
   { id: 'yellow', hex: '#FADD7C', labelVi: 'Vàng',       labelEn: 'Yellow' },
@@ -467,6 +478,8 @@ let currentAccentColor = safeGetItem('quicksnip_accent_color') || 'yellow';
 if (!VALID_ACCENTS.includes(currentAccentColor)) currentAccentColor = 'yellow';
 let currentExpandTrigger = safeGetItem('slashkey_expand_trigger') || 'space';
 if (!['instant', 'space'].includes(currentExpandTrigger)) currentExpandTrigger = 'space';
+let currentUiStyle = safeGetItem('slashkey_ui_style') || 'jellykit';
+if (!VALID_UI_STYLES.includes(currentUiStyle)) currentUiStyle = 'jellykit';
 const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
 function getThemeIconSvg(mode) {
@@ -520,6 +533,24 @@ function applyTheme() {
   if (modalLabelEl) modalLabelEl.textContent = label;
 
   syncDropdownSelection('theme', currentThemeMode);
+}
+
+function applyUiStyle() {
+  document.documentElement.setAttribute('data-ui-style', currentUiStyle);
+  document.querySelectorAll('#uiStylePicker .ui-style-card').forEach(btn => {
+    const isActive = btn.dataset.uiStyleOpt === currentUiStyle;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-checked', String(isActive));
+  });
+}
+
+async function handleUiStyleChange(nextStyle) {
+  if (!VALID_UI_STYLES.includes(nextStyle)) return;
+  currentUiStyle = nextStyle;
+  safeSetItem('slashkey_ui_style', currentUiStyle);
+  applyUiStyle();
+  syncSettingsToState();
+  await persistData();
 }
 
 function applyAccentColor() {
@@ -661,6 +692,7 @@ function formatTimeWithSetting(now) {
 function buildCurrentSettingsSnapshot() {
   return {
     language: currentLang,
+    ui_style: currentUiStyle,
     theme_mode: currentThemeMode,
     accent_color: currentAccentColor,
     expander_enabled: Boolean(isExpanderEnabled),
@@ -681,6 +713,8 @@ function mergeIncomingSettings(incomingSettings) {
   return {
     language: (incomingSettings.language === 'vi' || incomingSettings.language === 'en')
       ? incomingSettings.language : base.language,
+    ui_style: VALID_UI_STYLES.includes(incomingSettings.ui_style)
+      ? incomingSettings.ui_style : base.ui_style,
     theme_mode: ['light', 'dark', 'auto'].includes(incomingSettings.theme_mode)
       ? incomingSettings.theme_mode : base.theme_mode,
     accent_color: VALID_ACCENTS.includes(incomingSettings.accent_color)
@@ -715,6 +749,10 @@ function applySettingsObject(settingsObj) {
   if (settingsObj.language === 'vi' || settingsObj.language === 'en') {
     currentLang = settingsObj.language;
     safeSetItem('quicksnip_lang', currentLang);
+  }
+  if (VALID_UI_STYLES.includes(settingsObj.ui_style)) {
+    currentUiStyle = settingsObj.ui_style;
+    safeSetItem('slashkey_ui_style', currentUiStyle);
   }
   if (['light', 'dark', 'auto'].includes(settingsObj.theme_mode)) {
     currentThemeMode = settingsObj.theme_mode;
@@ -760,6 +798,7 @@ function applySettingsObject(settingsObj) {
     varSettings.auto_focus_input = settingsObj.auto_focus_input;
     safeSetItem('slashkey_autofocus_input', String(varSettings.auto_focus_input));
   }
+  applyUiStyle();
   applyAccentColor();
   applyTheme();
   applyLanguage();
@@ -805,6 +844,12 @@ function initCustomDropdowns() {
       await handleAccentChange(btn.dataset.accentOpt);
     });
   });
+
+  document.querySelectorAll('#uiStylePicker .ui-style-card').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await handleUiStyleChange(btn.dataset.uiStyleOpt);
+    });
+  });
 }
 
 initCustomDropdowns();
@@ -815,6 +860,7 @@ initCustomDropdowns();
 const DEFAULT_DATA = {
   settings: {
     language: 'en',
+    ui_style: 'jellykit',
     theme_mode: 'auto',
     accent_color: 'yellow',
     expander_enabled: true,
@@ -1082,6 +1128,7 @@ function applyLanguage() {
 
   localizeUntouchedDefaults(currentLang);
   els.saveStatus.textContent = t('saved');
+  applyUiStyle();
   applyAccentColor();
   applyTheme();
   applyExpandTriggerUI();
@@ -3652,6 +3699,7 @@ document.addEventListener('keydown', e => {
         : 'local-first';
   }
 
+  applyUiStyle();
   applyAccentColor();
   applyTheme();
   applyLanguage();

@@ -17,6 +17,7 @@
   let activeState = {
     settings: {
       language: 'en',
+      ui_style: 'jellykit',
       expander_enabled: true,
       expand_trigger: 'space',
       date_format: 'locale',
@@ -67,6 +68,7 @@
     return Object.assign(
       {
         language: 'en',
+        ui_style: 'jellykit',
         expander_enabled: true,
         expand_trigger: 'space',
         date_format: 'locale',
@@ -208,18 +210,75 @@
       const insertText = isEn ? 'Insert' : 'Chèn';
       const enterPrefix = isEn ? 'Enter' : 'Nhập';
 
-      const accentPalettes = {
-        orange: { bg: '#FB923C', ink: '#111111' },
-        green: { bg: '#8BE4B6', ink: '#111111' },
-        yellow: { bg: '#FADD7C', ink: '#111111' },
-        blue: { bg: '#8196F5', ink: '#111111' },
-        red: { bg: '#FA9387', ink: '#111111' },
-        black: { bg: '#2B2A27', ink: '#FFFDF8' }
-      };
-      const accent = accentPalettes[cfg.accent_color] || accentPalettes.yellow;
+      const isApple = cfg.ui_style === 'apple';
+      const accentPalettes = isApple
+        ? {
+            orange: { bg: '#FF9500', ink: '#FFFFFF' },
+            green: { bg: '#34C759', ink: '#FFFFFF' },
+            yellow: { bg: '#FFCC00', ink: '#1D1D1F' },
+            blue: { bg: '#007AFF', ink: '#FFFFFF' },
+            red: { bg: '#FF3B30', ink: '#FFFFFF' },
+            black: { bg: '#1D1D1F', ink: '#FFFFFF' }
+          }
+        : {
+            orange: { bg: '#FB923C', ink: '#111111' },
+            green: { bg: '#8BE4B6', ink: '#111111' },
+            yellow: { bg: '#FADD7C', ink: '#111111' },
+            blue: { bg: '#8196F5', ink: '#111111' },
+            red: { bg: '#FA9387', ink: '#111111' },
+            black: { bg: '#2B2A27', ink: '#FFFDF8' }
+          };
+      const accent = accentPalettes[cfg.accent_color] || (isApple ? accentPalettes.blue : accentPalettes.yellow);
 
       const style = document.createElement('style');
-      style.textContent = `
+      style.textContent = isApple
+        ? `
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif; }
+        .backdrop {
+          position: fixed; inset: 0;
+          background: rgba(0, 0, 0, 0.28);
+          backdrop-filter: blur(8px);
+          display: flex; align-items: center; justify-content: center;
+          padding: 16px;
+        }
+        .card {
+          width: 100%; max-width: 400px;
+          background: rgba(255, 255, 255, 0.92); color: #1D1D1F;
+          backdrop-filter: blur(24px) saturate(180%);
+          border: 1px solid rgba(60, 60, 67, 0.14); border-radius: 16px;
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+          padding: 20px 22px;
+        }
+        .head {
+          display: flex; align-items: center; gap: 9px;
+          font-size: 15px; font-weight: 600; color: #1D1D1F;
+          letter-spacing: -0.015em; margin-bottom: 14px;
+        }
+        .badge {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 24px; height: 24px; border-radius: 7px;
+          background: ${accent.bg};
+          font-weight: 700; font-size: 13px; color: ${accent.ink};
+        }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 12px; font-weight: 500; color: #6E6E73; margin-bottom: 5px; }
+        input {
+          width: 100%; padding: 9px 11px; border-radius: 9px;
+          border: 1px solid rgba(60, 60, 67, 0.18); background: #FFFFFF; color: #1D1D1F;
+          font-size: 13.5px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input:focus { border-color: ${accent.bg}; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16); }
+        .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+        button {
+          padding: 7px 15px; border-radius: 9px; border: 1px solid rgba(60, 60, 67, 0.16);
+          font-size: 13px; font-weight: 500; cursor: pointer;
+          background: #F5F5F7; color: #1D1D1F;
+        }
+        button:hover { background: #EBEBF0; }
+        button.primary { background: ${accent.bg}; color: ${accent.ink}; border-color: transparent; font-weight: 600; }
+        button.primary:hover { filter: brightness(0.95); }
+      `
+        : `
         * { box-sizing: border-box; font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
         .backdrop {
           position: fixed; inset: 0;

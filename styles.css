@@ -3033,3 +3033,542 @@ select option {
     flex-wrap: wrap;
   }
 }
+
+/* ==========================================
+   UI STYLE PICKER CARDS (Settings Modal)
+   ========================================== */
+.ui-style-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.ui-style-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, transform 0.08s ease;
+}
+
+.ui-style-card:hover {
+  border-color: var(--border-ink);
+  background: var(--bg-hover);
+}
+
+.ui-style-card.active {
+  border-color: var(--border-ink);
+  background: var(--bg-active);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.ui-style-preview {
+  width: 34px;
+  height: 26px;
+  border-radius: 5px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.ui-style-preview-jelly {
+  background: #FFFDF8;
+  border: 1.5px solid #2B2A27;
+  box-shadow: 2px 2px 0 #3A3833;
+}
+
+.ui-style-preview-jelly .uip-bar {
+  height: 5px;
+  width: 72%;
+  border-radius: 2px;
+  background: #2B2A27;
+}
+
+.ui-style-preview-jelly .uip-pill {
+  height: 7px;
+  width: 100%;
+  border-radius: 2px;
+  background: #FADD7C;
+  border: 1px solid #2B2A27;
+}
+
+.ui-style-preview-apple {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2F2F7 100%);
+  border: 1px solid rgba(60, 60, 67, 0.2);
+  border-radius: 7px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+}
+
+.ui-style-preview-apple .uip-bar {
+  height: 4px;
+  width: 65%;
+  border-radius: 99px;
+  background: #8E8E93;
+}
+
+.ui-style-preview-apple .uip-pill {
+  height: 7px;
+  width: 100%;
+  border-radius: 99px;
+  background: #007AFF;
+}
+
+.ui-style-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ui-style-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+
+.ui-style-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================
+   APPLE STYLE (iOS / macOS) UI THEME LAYER
+   ========================================== */
+[data-ui-style="apple"] {
+  --bg-main: #F5F5F7;
+  --bg-sidebar: #EFEFF4;
+  --bg-surface: #FFFFFF;
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-active: rgba(0, 122, 255, 0.11);
+  --bg-input: #FFFFFF;
+  --bg-badge: rgba(0, 122, 255, 0.12);
+  --text-strong: #1D1D1F;
+  --text-main: #2C2C2E;
+  --text-muted: #6E6E73;
+  --text-badge: #005FCC;
+  --border: rgba(60, 60, 67, 0.11);
+  --border-strong: rgba(60, 60, 67, 0.18);
+  --border-ink: rgba(60, 60, 67, 0.18);
+  --shadow-ink: transparent;
+  --accent: #007AFF;
+  --accent-hover: #0066D6;
+  --accent-ink: #FFFFFF;
+  --accent-border: transparent;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --accent-indigo: #007AFF;
+  --accent-indigo-soft: rgba(0, 122, 255, 0.12);
+  --accent-indigo-ink: #005FCC;
+  --danger: #FF3B30;
+  --danger-soft: rgba(255, 59, 48, 0.11);
+  --danger-border: rgba(255, 59, 48, 0.30);
+  --success: #34C759;
+  --success-ink: #FFFFFF;
+  --shadow-hard-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+  --shadow-hard: 0 8px 24px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --radius-xs: 7px;
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+[data-ui-style="apple"][data-theme="dark"] {
+  --bg-main: #1C1C1E;
+  --bg-sidebar: #242426;
+  --bg-surface: #2C2C2E;
+  --bg-hover: rgba(255, 255, 255, 0.07);
+  --bg-active: rgba(10, 132, 255, 0.22);
+  --bg-input: #1F1F21;
+  --bg-badge: rgba(10, 132, 255, 0.22);
+  --text-strong: #F5F5F7;
+  --text-main: #E5E5EA;
+  --text-muted: #98989D;
+  --text-badge: #64B5FF;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-ink: rgba(255, 255, 255, 0.15);
+  --shadow-ink: transparent;
+  --accent: #0A84FF;
+  --accent-hover: #409CFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(10, 132, 255, 0.20);
+  --danger: #FF453A;
+  --danger-soft: rgba(255, 69, 58, 0.18);
+  --danger-border: rgba(255, 69, 58, 0.40);
+  --success: #30D158;
+  --shadow-hard-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+  --shadow-hard: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.58);
+}
+
+/* Apple System Accent Presets */
+[data-ui-style="apple"][data-accent="orange"] {
+  --accent: #FF9500; --accent-hover: #E68600; --accent-ink: #FFFFFF;
+  --bg-active: rgba(255, 149, 0, 0.13); --bg-badge: rgba(255, 149, 0, 0.15); --text-badge: #B25E00; --accent-soft: rgba(255, 149, 0, 0.13);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="orange"] {
+  --accent: #FF9F0A; --accent-hover: #FFB340; --accent-ink: #1D1D1F;
+  --bg-active: rgba(255, 159, 10, 0.22); --bg-badge: rgba(255, 159, 10, 0.22); --text-badge: #FFD080; --accent-soft: rgba(255, 159, 10, 0.20);
+}
+
+[data-ui-style="apple"][data-accent="green"] {
+  --accent: #34C759; --accent-hover: #28B04A; --accent-ink: #FFFFFF;
+  --bg-active: rgba(52, 199, 89, 0.13); --bg-badge: rgba(52, 199, 89, 0.15); --text-badge: #177832; --accent-soft: rgba(52, 199, 89, 0.13);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="green"] {
+  --accent: #30D158; --accent-hover: #52DC74; --accent-ink: #1D1D1F;
+  --bg-active: rgba(48, 209, 88, 0.22); --bg-badge: rgba(48, 209, 88, 0.22); --text-badge: #86EFA0; --accent-soft: rgba(48, 209, 88, 0.20);
+}
+
+[data-ui-style="apple"][data-accent="yellow"] {
+  --accent: #FFCC00; --accent-hover: #E6B800; --accent-ink: #1D1D1F;
+  --bg-active: rgba(255, 204, 0, 0.18); --bg-badge: rgba(255, 204, 0, 0.22); --text-badge: #856400; --accent-soft: rgba(255, 204, 0, 0.18);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="yellow"] {
+  --accent: #FFD60A; --accent-hover: #FFE047; --accent-ink: #1D1D1F;
+  --bg-active: rgba(255, 214, 10, 0.20); --bg-badge: rgba(255, 214, 10, 0.22); --text-badge: #FFE678; --accent-soft: rgba(255, 214, 10, 0.18);
+}
+
+[data-ui-style="apple"][data-accent="blue"] {
+  --accent: #007AFF; --accent-hover: #0066D6; --accent-ink: #FFFFFF;
+  --bg-active: rgba(0, 122, 255, 0.12); --bg-badge: rgba(0, 122, 255, 0.13); --text-badge: #005FCC; --accent-soft: rgba(0, 122, 255, 0.12);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="blue"] {
+  --accent: #0A84FF; --accent-hover: #409CFF; --accent-ink: #FFFFFF;
+  --bg-active: rgba(10, 132, 255, 0.22); --bg-badge: rgba(10, 132, 255, 0.22); --text-badge: #64B5FF; --accent-soft: rgba(10, 132, 255, 0.20);
+}
+
+[data-ui-style="apple"][data-accent="red"] {
+  --accent: #FF3B30; --accent-hover: #E02D23; --accent-ink: #FFFFFF;
+  --bg-active: rgba(255, 59, 48, 0.12); --bg-badge: rgba(255, 59, 48, 0.13); --text-badge: #C41E16; --accent-soft: rgba(255, 59, 48, 0.12);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="red"] {
+  --accent: #FF453A; --accent-hover: #FF6961; --accent-ink: #FFFFFF;
+  --bg-active: rgba(255, 69, 58, 0.22); --bg-badge: rgba(255, 69, 58, 0.22); --text-badge: #FF948E; --accent-soft: rgba(255, 69, 58, 0.20);
+}
+
+[data-ui-style="apple"][data-accent="black"] {
+  --accent: #1D1D1F; --accent-hover: #3A3A3C; --accent-ink: #FFFFFF;
+  --bg-active: rgba(29, 29, 31, 0.09); --bg-badge: rgba(29, 29, 31, 0.09); --text-badge: #1D1D1F; --accent-soft: rgba(29, 29, 31, 0.08);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="black"] {
+  --accent: #E5E5EA; --accent-hover: #FFFFFF; --accent-ink: #1D1D1F;
+  --bg-active: rgba(229, 229, 234, 0.15); --bg-badge: rgba(229, 229, 234, 0.16); --text-badge: #F5F5F7; --accent-soft: rgba(229, 229, 234, 0.14);
+}
+
+/* Apple Component Refinements: Hairline 1px borders, soft shadows, glass popovers, refined weights */
+[data-ui-style="apple"] .sidebar {
+  border-right: 1px solid var(--border);
+}
+
+[data-ui-style="apple"] .sidebar-header,
+[data-ui-style="apple"] .editor-topbar {
+  border-bottom: 1px solid var(--border);
+}
+
+[data-ui-style="apple"] .brand {
+  border: none;
+  background: transparent;
+  color: var(--text-strong);
+  box-shadow: none;
+  padding: 2px 0;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+[data-ui-style="apple"] .brand-badge {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 7px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+[data-ui-style="apple"] .btn,
+[data-ui-style="apple"] .jk-dropdown-btn,
+[data-ui-style="apple"] .btn-google-top,
+[data-ui-style="apple"] .filter-pill,
+[data-ui-style="apple"] .folder-filter-select,
+[data-ui-style="apple"] .folder-select,
+[data-ui-style="apple"] .settings-select,
+[data-ui-style="apple"] .search-box,
+[data-ui-style="apple"] .shortcut-input,
+[data-ui-style="apple"] .form-input,
+[data-ui-style="apple"] .var-chip,
+[data-ui-style="apple"] .quick-launch-chip,
+[data-ui-style="apple"] .snippet-row-btn {
+  border-width: 1px;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hard-sm);
+  font-weight: 500;
+}
+
+[data-ui-style="apple"] .btn:hover,
+[data-ui-style="apple"] .jk-dropdown-btn:hover,
+[data-ui-style="apple"] .btn-google-top:hover,
+[data-ui-style="apple"] .quick-launch-chip:hover,
+[data-ui-style="apple"] .var-chip:hover {
+  transform: none;
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+[data-ui-style="apple"] .btn:active,
+[data-ui-style="apple"] .jk-dropdown-btn:active,
+[data-ui-style="apple"] .accent-swatch-btn:active,
+[data-ui-style="apple"] .group-color-btn:active,
+[data-ui-style="apple"] .snippet-row-btn:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .btn-primary {
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+[data-ui-style="apple"] .btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+
+[data-ui-style="apple"] .btn-danger,
+[data-ui-style="apple"] .btn-danger-solid {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+[data-ui-style="apple"] .btn-danger:hover {
+  background: rgba(255, 59, 48, 0.18);
+}
+
+[data-ui-style="apple"] .expander-toggle {
+  border-radius: 999px;
+  border-width: 1px;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+[data-ui-style="apple"] .app-summary-card,
+[data-ui-style="apple"] .editor-box,
+[data-ui-style="apple"] .sandbox-input {
+  border-width: 1px;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+[data-ui-style="apple"] .app-summary-card {
+  background: var(--bg-surface);
+}
+
+[data-ui-style="apple"] .summary-badge {
+  border: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  color: var(--text-badge);
+}
+
+[data-ui-style="apple"] .snippet-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+[data-ui-style="apple"] .snippet-item:hover {
+  background: var(--bg-hover);
+  border-color: transparent;
+}
+
+[data-ui-style="apple"] .snippet-item.active {
+  background: var(--bg-active);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .snippet-title {
+  font-weight: 600;
+}
+
+[data-ui-style="apple"] .shortcut-badge {
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 2px 7px;
+}
+
+[data-ui-style="apple"] .group-pill {
+  border-width: 1px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+[data-ui-style="apple"] .snippet-row-btn {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .snippet-row-btn.row-delete-btn {
+  border-color: var(--danger-border);
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .format-toolbar {
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+[data-ui-style="apple"][data-theme="dark"] .format-toolbar {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-ui-style="apple"] .fmt-btn {
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+[data-ui-style="apple"] .fmt-btn:hover,
+[data-ui-style="apple"] .fmt-btn.active {
+  border-color: transparent;
+  box-shadow: none;
+  background: var(--bg-active);
+  color: var(--text-strong);
+}
+
+[data-ui-style="apple"] .editor-footer-hint {
+  border-top: 1px solid var(--border);
+  background: transparent;
+}
+
+[data-ui-style="apple"] .sidebar-footer {
+  border-top: 1px solid var(--border);
+}
+
+/* Frosted Glass Modals, Popovers, Menus & Toasts */
+[data-ui-style="apple"] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+[data-ui-style="apple"] .modal,
+[data-ui-style="apple"] .jk-dropdown-menu,
+[data-ui-style="apple"] .ac-popup,
+[data-ui-style="apple"] .hover-preview,
+[data-ui-style="apple"] .jk-toast {
+  border-width: 1px;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-modal);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+[data-ui-style="apple"] .modal {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+[data-ui-style="apple"][data-theme="dark"] .modal {
+  background: rgba(44, 44, 46, 0.94);
+}
+
+[data-ui-style="apple"] .jk-dropdown-menu,
+[data-ui-style="apple"] .ac-popup,
+[data-ui-style="apple"] .hover-preview,
+[data-ui-style="apple"] .jk-toast {
+  border-radius: 12px;
+  box-shadow: var(--shadow-hard);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+[data-ui-style="apple"][data-theme="dark"] .jk-dropdown-menu,
+[data-ui-style="apple"][data-theme="dark"] .ac-popup,
+[data-ui-style="apple"][data-theme="dark"] .hover-preview,
+[data-ui-style="apple"][data-theme="dark"] .jk-toast {
+  background: rgba(44, 44, 46, 0.92);
+}
+
+[data-ui-style="apple"] .jk-dropdown-item {
+  border-radius: 7px;
+  font-weight: 500;
+}
+
+[data-ui-style="apple"] .jk-dropdown-item.selected {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+[data-ui-style="apple"] .modal-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+[data-ui-style="apple"] .accent-swatch-btn,
+[data-ui-style="apple"] .group-color-btn,
+[data-ui-style="apple"] .ui-style-card {
+  border-width: 1px;
+  border-color: var(--border-strong);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+[data-ui-style="apple"] .accent-swatch-btn.active,
+[data-ui-style="apple"] .group-color-btn.active,
+[data-ui-style="apple"] .ui-style-card.active {
+  border-color: var(--accent);
+  background: var(--bg-active);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+[data-ui-style="apple"] .accent-dot {
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+[data-ui-style="apple"] .confirm-icon-badge {
+  border-width: 1px;
+  box-shadow: none;
+  border-radius: 9px;
+}
+
+[data-ui-style="apple"] .jk-toast.is-error {
+  border-color: var(--danger-border);
+  box-shadow: var(--shadow-hard);
+}
+
+[data-ui-style="apple"] .jk-toast-icon {
+  border: none;
+}
+
+[data-ui-style="apple"] .filter-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+[data-ui-style="apple"] .shortcut-input:focus,
+[data-ui-style="apple"] .form-input:focus,
+[data-ui-style="apple"] .search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
