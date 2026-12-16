@@ -22,6 +22,7 @@ python -m PyInstaller `
   --onefile `
   --name "SlashFastKey-Desktop" `
   --icon "$iconIco" `
+  --version-file "$PSScriptRoot\version_info.txt" `
   --distpath "$root\dist" `
   --workpath "$PSScriptRoot\build" `
   --specpath "$PSScriptRoot" `

@@ -3,6 +3,8 @@
   "name": "SlashFastKey — Text Expander & Prompt Manager",
   "short_name": "SlashFastKey",
   "version": "1.0.0",
+  "author": "LeeSpringJapan",
+  "homepage_url": "https://github.com/lxnhatbk-strongtie/slashfastkey",
   "description": "Gõ tắt nhanh / + Space & quản lý AI prompt trên mọi trang web. Hỗ trợ in đậm, bullets, biến động và Chrome Sync.",
   "icons": {
     "16": "icons/icon-16.png",
