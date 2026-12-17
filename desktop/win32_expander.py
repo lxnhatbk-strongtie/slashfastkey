@@ -428,9 +428,11 @@ def prompt_inputs_dialog(labels: list[str], cfg: dict) -> Optional[dict[str, str
         "blue": "#007AFF",
         "red": "#FA9387",
         "black": "#2B2A27",
+        "pink": "#F472B6",
+        "gradient": "#EC4899",
     }
     accent = accent_map.get(cfg.get("accent_color", "yellow"), "#FADD7C")
-    accent_fg = "#FFFFFF" if cfg.get("accent_color") in ("blue", "black") else "#111111"
+    accent_fg = "#FFFFFF" if cfg.get("accent_color") in ("blue", "black", "gradient") else "#111111"
 
     root = tk.Tk()
     root.title("Quick Fill — SlashFastKey" if is_en else "Điền nhanh — SlashFastKey")

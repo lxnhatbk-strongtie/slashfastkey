@@ -210,6 +210,24 @@
     }
   }
 
+  async function exportJsonFile(filename, jsonString) {
+    if (!isLocalDesktop) return { handled: false };
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (desktopToken) headers['X-SFK-Token'] = desktopToken;
+      const res = await fetch('/__sfk_desktop/export', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ filename, content: jsonString })
+      });
+      if (!res.ok) return { handled: true, ok: false };
+      const data = await res.json();
+      return { handled: true, ok: Boolean(data.ok), cancelled: Boolean(data.cancelled), path: data.path || '' };
+    } catch (e) {
+      return { handled: true, ok: false };
+    }
+  }
+
   async function loadAppState(storageKey) {
     if (isLocalDesktop) {
       const desktopState = await loadFromDesktopBridge(storageKey);
@@ -307,6 +325,7 @@
     setKV,
     removeKV,
     loadAppState,
-    saveAppState
+    saveAppState,
+    exportJsonFile
   };
 })();

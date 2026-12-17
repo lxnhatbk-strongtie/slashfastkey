@@ -197,6 +197,8 @@ const I18N = {
     accentBlue: 'Xanh dương',
     accentRed: 'Đỏ',
     accentBlack: 'Đen',
+    accentPink: 'Hồng',
+    accentGradient: 'Gradient',
     settingExpanderLabel: 'Bật tự động bung cú pháp gõ tắt',
     settingTriggerLabel: 'Cách kích hoạt bung chữ',
     settingTriggerSub: 'Tự bung ngay khi gõ đủ cú pháp hoặc chờ nhấn Space',
@@ -401,6 +403,8 @@ const I18N = {
     accentBlue: 'Blue',
     accentRed: 'Red',
     accentBlack: 'Black',
+    accentPink: 'Pink',
+    accentGradient: 'Gradient',
     settingExpanderLabel: 'Enable automatic shortcut expansion',
     settingTriggerLabel: 'Expansion trigger',
     settingTriggerSub: 'Expand immediately when typed or after pressing Space',
@@ -459,7 +463,7 @@ function t(key) {
 // ==========================================
 // 2. THEME, ACCENT COLOR & CUSTOM JELLYKIT DROPDOWNS
 // ==========================================
-const VALID_ACCENTS = ['orange', 'green', 'yellow', 'blue', 'red', 'black'];
+const VALID_ACCENTS = ['orange', 'green', 'yellow', 'blue', 'red', 'black', 'pink', 'gradient'];
 const VALID_UI_STYLES = ['jellykit', 'apple'];
 const GROUP_COLORS = [
   { id: 'blue',   hex: '#8196F5', labelVi: 'Xanh dương', labelEn: 'Blue' },
@@ -829,6 +833,10 @@ function initCustomDropdowns() {
           await handleLanguageChange(val);
         } else if (type === 'trigger') {
           await handleExpandTriggerChange(val);
+        } else if (type === 'dateFmt') {
+          await handleDateFormatChange(val);
+        } else if (type === 'timeFmt') {
+          await handleTimeFormatChange(val);
         }
       });
     });
@@ -1071,7 +1079,10 @@ const els = {
   countFav: document.getElementById('countFav'),
   filterAllBtn: document.getElementById('filterAllBtn'),
   filterFavBtn: document.getElementById('filterFavBtn'),
-  folderFilterSelect: document.getElementById('folderFilterSelect'),
+  folderFilterDropdown: document.getElementById('folderFilterDropdown'),
+  folderFilterBtn: document.getElementById('folderFilterBtn'),
+  folderFilterLabel: document.getElementById('folderFilterLabel'),
+  folderFilterMenu: document.getElementById('folderFilterMenu'),
   hoverPreview: document.getElementById('hoverPreview'),
   snippetList: document.getElementById('snippetList'),
   accountContainer: document.getElementById('accountContainer'),
@@ -1085,7 +1096,10 @@ const els = {
   deleteBtn: document.getElementById('deleteBtn'),
   editTitle: document.getElementById('editTitle'),
   editShortcut: document.getElementById('editShortcut'),
-  editFolder: document.getElementById('editFolder'),
+  editFolderDropdown: document.getElementById('editFolderDropdown'),
+  editFolderBtn: document.getElementById('editFolderBtn'),
+  editFolderLabel: document.getElementById('editFolderLabel'),
+  editFolderMenu: document.getElementById('editFolderMenu'),
   editContent: document.getElementById('editContent'),
   formatToolbar: document.getElementById('formatToolbar'),
   acPopup: document.getElementById('acPopup'),
@@ -1292,24 +1306,67 @@ function renderFilters() {
   els.filterAllBtn.classList.toggle('active', activeFilter === 'all');
   els.filterFavBtn.classList.toggle('active', activeFilter === 'favorites');
 
-  els.folderFilterSelect.innerHTML = `<option value="all">${escapeHtml(t('allFoldersOption'))}</option>`;
+  const selectedFilterVal = (activeFilter !== 'all' && activeFilter !== 'favorites') ? activeFilter : 'all';
+  const getFolderHex = f => {
+    if (!f) return '';
+    const found = GROUP_COLORS.find(c => c.id === f.color);
+    return found ? found.hex : '';
+  };
+
+  if (selectedFilterVal === 'all') {
+    els.folderFilterLabel.textContent = t('allFoldersOption');
+  } else {
+    const activeF = state.folders.find(f => f.id === selectedFilterVal);
+    if (activeF) {
+      const cnt = state.snippets.filter(s => s.folder_id === activeF.id).length;
+      const hex = getFolderHex(activeF);
+      els.folderFilterLabel.innerHTML = `${hex ? `<span class="jk-dd-dot" style="background:${hex};"></span>` : ''}<span>${escapeHtml(activeF.name)} (${cnt})</span>`;
+    } else {
+      els.folderFilterLabel.textContent = t('allFoldersOption');
+    }
+  }
+
+  els.folderFilterMenu.innerHTML = '';
+  const buildFilterItem = (val, labelHtml, isSelected, isAction = false) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'jk-dropdown-item' + (isSelected ? ' selected' : '') + (isAction ? ' jk-dd-action' : '');
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', String(isSelected));
+    btn.dataset.value = val;
+    btn.innerHTML = `<span class="jk-dd-item-left">${labelHtml}</span><span class="jk-dd-check" aria-hidden="true">${isSelected ? '✓' : ''}</span>`;
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      closeAllDropdowns();
+      if (val === '__add_new__') {
+        const created = await createNewGroupFlow();
+        if (created) activeFilter = created.id;
+        renderAll();
+        return;
+      }
+      activeFilter = val;
+      renderAll();
+    });
+    return btn;
+  };
+
+  els.folderFilterMenu.appendChild(
+    buildFilterItem('all', `<span>${escapeHtml(t('allFoldersOption'))}</span>`, selectedFilterVal === 'all')
+  );
   state.folders.forEach(folder => {
     const count = state.snippets.filter(s => s.folder_id === folder.id).length;
-    const opt = document.createElement('option');
-    opt.value = folder.id;
-    opt.textContent = `${folder.name} (${count})`;
-    els.folderFilterSelect.appendChild(opt);
+    const hex = getFolderHex(folder);
+    const dotHtml = hex ? `<span class="jk-dd-dot" style="background:${hex};"></span>` : '';
+    els.folderFilterMenu.appendChild(
+      buildFilterItem(folder.id, `${dotHtml}<span>${escapeHtml(folder.name)} (${count})</span>`, selectedFilterVal === folder.id)
+    );
   });
-  const addFilterOpt = document.createElement('option');
-  addFilterOpt.value = '__add_new__';
-  addFilterOpt.textContent = t('addNewGroupOption');
-  els.folderFilterSelect.appendChild(addFilterOpt);
-
-  if (activeFilter !== 'all' && activeFilter !== 'favorites') {
-    els.folderFilterSelect.value = activeFilter;
-  } else {
-    els.folderFilterSelect.value = 'all';
-  }
+  const filterDiv = document.createElement('div');
+  filterDiv.className = 'jk-dd-divider';
+  els.folderFilterMenu.appendChild(filterDiv);
+  els.folderFilterMenu.appendChild(
+    buildFilterItem('__add_new__', `<span>${escapeHtml(t('addNewGroupOption'))}</span>`, false, true)
+  );
 
   renderAccountBox();
 }
@@ -1606,25 +1663,81 @@ function getSnippetEditorHtml(snippet) {
   return plainTextToHtml(snippet.content || '');
 }
 
-function renderEditor() {
-  els.editFolder.innerHTML = `<option value="">${escapeHtml(t('noFolder'))}</option>`;
-  state.folders.forEach(f => {
-    const opt = document.createElement('option');
-    opt.value = f.id;
-    opt.textContent = f.name;
-    els.editFolder.appendChild(opt);
-  });
-  const addEditOpt = document.createElement('option');
-  addEditOpt.value = '__add_new__';
-  addEditOpt.textContent = t('addNewGroupOption');
-  els.editFolder.appendChild(addEditOpt);
+let activeEditFolderValue = '';
 
+function renderEditor() {
   const snippet = state.snippets.find(s => s.id === activeSnippetId);
   const hasSnippet = Boolean(snippet);
+  activeEditFolderValue = snippet && snippet.folder_id ? snippet.folder_id : '';
+
+  const getFolderHex = f => {
+    if (!f) return '';
+    const found = GROUP_COLORS.find(c => c.id === f.color);
+    return found ? found.hex : '';
+  };
+
+  if (activeEditFolderValue) {
+    const curF = state.folders.find(f => f.id === activeEditFolderValue);
+    if (curF) {
+      const hex = getFolderHex(curF);
+      els.editFolderLabel.innerHTML = `${hex ? `<span class="jk-dd-dot" style="background:${hex};"></span>` : ''}<span>${escapeHtml(curF.name)}</span>`;
+    } else {
+      els.editFolderLabel.textContent = t('noFolder');
+    }
+  } else {
+    els.editFolderLabel.textContent = t('noFolder');
+  }
+
+  els.editFolderMenu.innerHTML = '';
+  const buildEditFolderItem = (val, labelHtml, isSelected, isAction = false) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'jk-dropdown-item' + (isSelected ? ' selected' : '') + (isAction ? ' jk-dd-action' : '');
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', String(isSelected));
+    btn.dataset.value = val;
+    btn.innerHTML = `<span class="jk-dd-item-left">${labelHtml}</span><span class="jk-dd-check" aria-hidden="true">${isSelected ? '✓' : ''}</span>`;
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      closeAllDropdowns();
+      if (val === '__add_new__') {
+        const created = await createNewGroupFlow();
+        const curSnip = state.snippets.find(s => s.id === activeSnippetId);
+        if (created && curSnip) {
+          curSnip.folder_id = created.id;
+          activeEditFolderValue = created.id;
+          await persistData();
+        }
+        renderAll();
+        return;
+      }
+      activeEditFolderValue = val;
+      scheduleSave();
+      renderEditor();
+    });
+    return btn;
+  };
+
+  els.editFolderMenu.appendChild(
+    buildEditFolderItem('', `<span>${escapeHtml(t('noFolder'))}</span>`, activeEditFolderValue === '')
+  );
+  state.folders.forEach(f => {
+    const hex = getFolderHex(f);
+    const dotHtml = hex ? `<span class="jk-dd-dot" style="background:${hex};"></span>` : '';
+    els.editFolderMenu.appendChild(
+      buildEditFolderItem(f.id, `${dotHtml}<span>${escapeHtml(f.name)}</span>`, activeEditFolderValue === f.id)
+    );
+  });
+  const editDiv = document.createElement('div');
+  editDiv.className = 'jk-dd-divider';
+  els.editFolderMenu.appendChild(editDiv);
+  els.editFolderMenu.appendChild(
+    buildEditFolderItem('__add_new__', `<span>${escapeHtml(t('addNewGroupOption'))}</span>`, false, true)
+  );
 
   els.editTitle.disabled = !hasSnippet;
   els.editShortcut.disabled = !hasSnippet;
-  els.editFolder.disabled = !hasSnippet;
+  els.editFolderBtn.disabled = !hasSnippet;
   els.editContent.setAttribute('contenteditable', hasSnippet ? 'true' : 'false');
   if (els.formatToolbar) {
     els.formatToolbar.querySelectorAll('.fmt-btn').forEach(btn => {
@@ -1635,7 +1748,6 @@ function renderEditor() {
   if (!snippet) {
     els.editTitle.value = '';
     els.editShortcut.value = '';
-    els.editFolder.value = '';
     els.editContent.innerHTML = '';
     syncEditableEmptyState(els.editContent);
     els.favBtn.innerHTML = ICONS.starOutline;
@@ -1646,7 +1758,6 @@ function renderEditor() {
   els.editTitle.value = snippet.title;
   els.editShortcut.value = snippet.shortcut;
   setShortcutValidationError(null);
-  els.editFolder.value = snippet.folder_id || '';
   els.editContent.innerHTML = getSnippetEditorHtml(snippet);
   syncEditableEmptyState(els.editContent);
   els.favBtn.innerHTML = snippet.is_favorite ? ICONS.starFilled : ICONS.starOutline;
@@ -2134,7 +2245,7 @@ function scheduleSave() {
     setShortcutValidationError(null);
     snippet.shortcut = candidateShortcut;
   }
-  snippet.folder_id = els.editFolder.value || null;
+  snippet.folder_id = activeEditFolderValue || null;
   const cleanHtml = sanitizeRichHtml(els.editContent.innerHTML);
   snippet.content_html = hasRichFormatting(cleanHtml) ? cleanHtml : '';
   snippet.content = htmlToPlainText(cleanHtml);
@@ -2195,19 +2306,7 @@ els.editContent.addEventListener('paste', e => {
   scheduleSave();
 });
 
-els.editFolder.addEventListener('change', async () => {
-  if (els.editFolder.value === '__add_new__') {
-    const created = await createNewGroupFlow();
-    const snippet = state.snippets.find(s => s.id === activeSnippetId);
-    if (created && snippet) {
-      snippet.folder_id = created.id;
-      await persistData();
-    }
-    renderAll();
-    return;
-  }
-  scheduleSave();
-});
+// (editFolder change is handled directly by custom jk-dropdown menu items)
 
 document.getElementById('newSnippetBtn').onclick = async () => {
   const newSnippet = {
@@ -3107,16 +3206,7 @@ els.filterFavBtn.onclick = () => {
   renderAll();
 };
 
-els.folderFilterSelect.onchange = async e => {
-  if (e.target.value === '__add_new__') {
-    const created = await createNewGroupFlow();
-    if (created) activeFilter = created.id;
-    renderAll();
-    return;
-  }
-  activeFilter = e.target.value;
-  renderAll();
-};
+// (folderFilterSelect change is handled directly by custom jk-dropdown menu items)
 
 document.getElementById('openGuideFromSummaryBtn').onclick = () => openHelpModal(true);
 
@@ -3146,7 +3236,7 @@ document.getElementById('toggleSidebarBtn').onclick = () => {
   els.app.classList.toggle('sidebar-collapsed');
 };
 
-document.getElementById('exportBtn').onclick = () => {
+document.getElementById('exportBtn').onclick = async () => {
   syncSettingsToState();
   const exportPayload = {
     settings: buildCurrentSettingsSnapshot(),
@@ -3156,12 +3246,25 @@ document.getElementById('exportBtn').onclick = () => {
       is_favorite: Boolean(s.is_favorite)
     }))
   };
-  const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+  const jsonText = JSON.stringify(exportPayload, null, 2);
+  const suffix = currentUser ? currentUser.email.split('@')[0] : 'guest';
+  const filename = `slashfastkey-${suffix}.json`;
+
+  if (window.SFKStorage && window.SFKStorage.isDesktop && typeof window.SFKStorage.exportJsonFile === 'function') {
+    const res = await window.SFKStorage.exportJsonFile(filename, jsonText);
+    if (res && res.handled) {
+      if (res.ok) {
+        showToast(currentLang === 'en' ? `Exported ${filename}` : `Đã xuất ${filename}`);
+      }
+      return;
+    }
+  }
+
+  const blob = new Blob([jsonText], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  const suffix = currentUser ? currentUser.email.split('@')[0] : 'guest';
-  a.download = `slashfastkey-${suffix}.json`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -3447,10 +3550,10 @@ window.addEventListener('drop', e => {
 // Settings Modal Logic
 const settingsModal = document.getElementById('settingsModal');
 const settingsBtn = document.getElementById('settingsBtn');
-const dateFormatSelect = document.getElementById('dateFormatSelect');
+const dateFormatLabel = document.getElementById('dateFormatLabel');
 const customDateWrap = document.getElementById('customDateWrap');
 const customDatePatternInput = document.getElementById('customDatePatternInput');
-const timeFormatSelect = document.getElementById('timeFormatSelect');
+const timeFormatLabel = document.getElementById('timeFormatLabel');
 const customTimeWrap = document.getElementById('customTimeWrap');
 const customTimePatternInput = document.getElementById('customTimePatternInput');
 const clipboardFallbackInput = document.getElementById('clipboardFallbackInput');
@@ -3459,18 +3562,45 @@ const autoFocusInputCheck = document.getElementById('autoFocusInputCheck');
 const modalExpanderCheck = document.getElementById('modalExpanderCheck');
 const varFormatPreview = document.getElementById('varFormatPreview');
 
+function getDateFormatDisplayLabel(fmt) {
+  switch (fmt) {
+    case 'dd/mm/yyyy': return 'DD/MM/YYYY (12/12/2026)';
+    case 'mm/dd/yyyy': return 'MM/DD/YYYY (12/12/2026)';
+    case 'yyyy-mm-dd': return 'YYYY-MM-DD (2026-12-12)';
+    case 'dd-mm-yyyy': return 'DD-MM-YYYY (12-12-2026)';
+    case 'custom': return t('dateFmtCustom');
+    default: return t('dateFmtLocale');
+  }
+}
+
+function getTimeFormatDisplayLabel(fmt) {
+  switch (fmt) {
+    case '24h_sec': return t('timeFmt24hSec');
+    case '12h': return t('timeFmt12h');
+    case 'custom': return t('timeFmtCustom');
+    default: return t('timeFmt24h');
+  }
+}
+
+async function handleDateFormatChange(val) {
+  varSettings.date_format = val;
+  safeSetItem('slashkey_date_fmt', varSettings.date_format);
+  syncSettingsToState();
+  await persistData();
+  renderSettingsModalUI();
+  if (varSettings.date_format === 'custom') customDatePatternInput.focus();
+}
+
+async function handleTimeFormatChange(val) {
+  varSettings.time_format = val;
+  safeSetItem('slashkey_time_fmt', varSettings.time_format);
+  syncSettingsToState();
+  await persistData();
+  renderSettingsModalUI();
+  if (varSettings.time_format === 'custom') customTimePatternInput.focus();
+}
+
 function renderSettingsModalUI() {
-  // Sync localized select labels
-  if (dateFormatSelect.options[0]) dateFormatSelect.options[0].textContent = t('dateFmtLocale');
-  const dateCustomOpt = dateFormatSelect.querySelector('option[value="custom"]');
-  if (dateCustomOpt) dateCustomOpt.textContent = t('dateFmtCustom');
-
-  if (timeFormatSelect.options[0]) timeFormatSelect.options[0].textContent = t('timeFmt24h');
-  if (timeFormatSelect.options[1]) timeFormatSelect.options[1].textContent = t('timeFmt24hSec');
-  if (timeFormatSelect.options[2]) timeFormatSelect.options[2].textContent = t('timeFmt12h');
-  const timeCustomOpt = timeFormatSelect.querySelector('option[value="custom"]');
-  if (timeCustomOpt) timeCustomOpt.textContent = t('timeFmtCustom');
-
   const modalLangLabelEl = document.getElementById('modalLangSelectLabel');
   if (modalLangLabelEl) {
     modalLangLabelEl.textContent = currentLang === 'en' ? 'English (EN)' : 'Tiếng Việt (VI)';
@@ -3479,11 +3609,13 @@ function renderSettingsModalUI() {
   applyTheme();
   applyAccentColor();
 
-  dateFormatSelect.value = varSettings.date_format;
+  if (dateFormatLabel) dateFormatLabel.textContent = getDateFormatDisplayLabel(varSettings.date_format);
+  syncDropdownSelection('dateFmt', varSettings.date_format);
   customDatePatternInput.value = varSettings.custom_date_format;
   customDateWrap.classList.toggle('show', varSettings.date_format === 'custom');
 
-  timeFormatSelect.value = varSettings.time_format;
+  if (timeFormatLabel) timeFormatLabel.textContent = getTimeFormatDisplayLabel(varSettings.time_format);
+  syncDropdownSelection('timeFmt', varSettings.time_format);
   customTimePatternInput.value = varSettings.custom_time_format;
   customTimeWrap.classList.toggle('show', varSettings.time_format === 'custom');
   clipboardFallbackInput.value = varSettings.clipboard_fallback;
@@ -3525,14 +3657,7 @@ modalExpanderCheck.onchange = async () => {
   await persistData();
 };
 
-dateFormatSelect.onchange = async () => {
-  varSettings.date_format = dateFormatSelect.value;
-  safeSetItem('slashkey_date_fmt', varSettings.date_format);
-  syncSettingsToState();
-  await persistData();
-  renderSettingsModalUI();
-  if (varSettings.date_format === 'custom') customDatePatternInput.focus();
-};
+// (dateFormat & timeFormat changes are handled by custom jk-dropdown menu items)
 
 customDatePatternInput.addEventListener('input', async () => {
   varSettings.custom_date_format = customDatePatternInput.value;
@@ -3542,14 +3667,7 @@ customDatePatternInput.addEventListener('input', async () => {
   renderSettingsModalUI();
 });
 
-timeFormatSelect.onchange = async () => {
-  varSettings.time_format = timeFormatSelect.value;
-  safeSetItem('slashkey_time_fmt', varSettings.time_format);
-  syncSettingsToState();
-  await persistData();
-  renderSettingsModalUI();
-  if (varSettings.time_format === 'custom') customTimePatternInput.focus();
-};
+// (timeFormat change handled by handleTimeFormatChange)
 
 customTimePatternInput.addEventListener('input', async () => {
   varSettings.custom_time_format = customTimePatternInput.value;

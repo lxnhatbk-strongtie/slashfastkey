@@ -586,7 +586,7 @@ select option {
 
 .accent-picker {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 7px;
 }
 
@@ -3659,4 +3659,192 @@ select option {
 
 .settings-about-link:hover {
   opacity: 0.85;
+}
+
+
+/* ==========================================
+   UNIFIED GROUP DROPDOWNS (SIDEBAR & EDITOR)
+   ========================================== */
+.folder-filter-dropdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-filter-dropdown .jk-dropdown-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.folder-filter-dropdown .jk-dd-label,
+.edit-folder-dropdown .jk-dd-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-filter-dropdown .jk-dropdown-menu {
+  left: auto;
+  right: 0;
+  min-width: 190px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.edit-folder-dropdown .jk-dropdown-btn {
+  min-width: 148px;
+  max-width: 220px;
+  justify-content: space-between;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+.edit-folder-dropdown .jk-dropdown-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.edit-folder-dropdown .jk-dropdown-menu {
+  min-width: 190px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.jk-dd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+}
+
+.jk-dd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+.jk-dropdown-item.jk-dd-action {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+/* ==========================================
+   NEW PRIMARY ACCENT COLORS: PINK & GRADIENT
+   ========================================== */
+[data-accent="pink"] {
+  --accent: #F472B6;
+  --accent-hover: #EC4899;
+  --accent-ink: #111111;
+  --bg-active: #FCE7F3;
+  --bg-badge: #F472B6;
+  --text-badge: #111111;
+  --hl-snippet-bg: rgba(244, 114, 182, 0.34);
+  --hl-snippet-color: #831843;
+}
+[data-theme="dark"][data-accent="pink"] {
+  --accent: #F472B6;
+  --accent-hover: #EC4899;
+  --accent-ink: #111111;
+  --bg-active: rgba(244, 114, 182, 0.18);
+  --bg-badge: #F472B6;
+  --text-badge: #111111;
+  --hl-snippet-bg: rgba(244, 114, 182, 0.28);
+  --hl-snippet-color: #FBCFE8;
+}
+
+[data-ui-style="apple"][data-accent="pink"] {
+  --accent: #FF2D55;
+  --accent-hover: #E01E44;
+  --accent-ink: #FFFFFF;
+  --bg-active: rgba(255, 45, 85, 0.12);
+  --bg-badge: rgba(255, 45, 85, 0.13);
+  --text-badge: #C8193B;
+  --accent-soft: rgba(255, 45, 85, 0.12);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="pink"] {
+  --accent: #FF375F;
+  --accent-hover: #FF6482;
+  --accent-ink: #FFFFFF;
+  --bg-active: rgba(255, 55, 95, 0.22);
+  --bg-badge: rgba(255, 55, 95, 0.22);
+  --text-badge: #FF8FA3;
+  --accent-soft: rgba(255, 55, 95, 0.20);
+}
+
+[data-accent="gradient"] {
+  --accent: #EC4899;
+  --accent-hover: #DB2777;
+  --accent-ink: #FFFFFF;
+  --accent-gradient: linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #4F46E5 0%, #DB2777 52%, #F97316 100%);
+  --bg-active: linear-gradient(135deg, rgba(99, 102, 241, 0.14) 0%, rgba(236, 72, 153, 0.14) 55%, rgba(251, 146, 60, 0.14) 100%);
+  --bg-badge: linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%);
+  --text-badge: #FFFFFF;
+  --hl-snippet-bg: rgba(236, 72, 153, 0.24);
+  --hl-snippet-color: #831843;
+}
+[data-theme="dark"][data-accent="gradient"] {
+  --accent: #EC4899;
+  --accent-hover: #F472B6;
+  --accent-ink: #FFFFFF;
+  --accent-gradient: linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #818CF8 0%, #F472B6 52%, #FDBA74 100%);
+  --bg-active: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(236, 72, 153, 0.22) 55%, rgba(251, 146, 60, 0.22) 100%);
+  --bg-badge: linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%);
+  --text-badge: #FFFFFF;
+  --hl-snippet-bg: rgba(236, 72, 153, 0.28);
+  --hl-snippet-color: #FBCFE8;
+}
+
+[data-ui-style="apple"][data-accent="gradient"] {
+  --accent: #EC4899;
+  --accent-hover: #DB2777;
+  --accent-ink: #FFFFFF;
+  --accent-gradient: linear-gradient(135deg, #5E5CE6 0%, #FF2D55 52%, #FF9500 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #4B49D6 0%, #E01E44 52%, #E68600 100%);
+  --bg-active: linear-gradient(135deg, rgba(94, 92, 230, 0.14) 0%, rgba(255, 45, 85, 0.14) 55%, rgba(255, 149, 0, 0.14) 100%);
+  --bg-badge: linear-gradient(135deg, rgba(94, 92, 230, 0.18) 0%, rgba(255, 45, 85, 0.18) 100%);
+  --text-badge: #B91C64;
+  --accent-soft: rgba(236, 72, 153, 0.14);
+}
+[data-ui-style="apple"][data-theme="dark"][data-accent="gradient"] {
+  --accent: #FF375F;
+  --accent-hover: #FF6482;
+  --accent-ink: #FFFFFF;
+  --accent-gradient: linear-gradient(135deg, #7D7AFF 0%, #FF375F 52%, #FF9F0A 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #9896FF 0%, #FF6482 52%, #FFB340 100%);
+  --bg-active: linear-gradient(135deg, rgba(125, 122, 255, 0.22) 0%, rgba(255, 55, 95, 0.22) 55%, rgba(255, 159, 10, 0.22) 100%);
+  --bg-badge: linear-gradient(135deg, rgba(125, 122, 255, 0.26) 0%, rgba(255, 55, 95, 0.26) 100%);
+  --text-badge: #FFC2D1;
+  --accent-soft: rgba(255, 55, 95, 0.22);
+}
+
+[data-accent="gradient"] .btn-primary,
+[data-accent="gradient"] .filter-pill.active,
+[data-accent="gradient"] .expander-toggle[aria-pressed="true"] .toggle-track,
+[data-accent="gradient"] .ui-style-card.active .uip-pill {
+  background: var(--accent-gradient);
+  color: #FFFFFF;
+}
+
+[data-accent="gradient"] .btn-primary:hover {
+  background: var(--accent-gradient-hover);
+  color: #FFFFFF;
+}
+
+[data-accent="gradient"] .snippet-shortcut-badge {
+  background: var(--bg-badge);
+  color: var(--text-badge);
+}
+
+[data-accent="gradient"] .accent-swatch-btn.active {
+  background: var(--accent-gradient);
+  color: #FFFFFF;
 }

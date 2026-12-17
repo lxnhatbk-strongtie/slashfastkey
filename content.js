@@ -218,7 +218,9 @@
             yellow: { bg: '#FFCC00', ink: '#1D1D1F' },
             blue: { bg: '#007AFF', ink: '#FFFFFF' },
             red: { bg: '#FF3B30', ink: '#FFFFFF' },
-            black: { bg: '#1D1D1F', ink: '#FFFFFF' }
+            black: { bg: '#1D1D1F', ink: '#FFFFFF' },
+            pink: { bg: '#FF2D55', ink: '#FFFFFF' },
+            gradient: { bg: 'linear-gradient(135deg, #5E5CE6 0%, #FF2D55 52%, #FF9500 100%)', ink: '#FFFFFF' }
           }
         : {
             orange: { bg: '#FB923C', ink: '#111111' },
@@ -226,7 +228,9 @@
             yellow: { bg: '#FADD7C', ink: '#111111' },
             blue: { bg: '#8196F5', ink: '#111111' },
             red: { bg: '#FA9387', ink: '#111111' },
-            black: { bg: '#2B2A27', ink: '#FFFDF8' }
+            black: { bg: '#2B2A27', ink: '#FFFDF8' },
+            pink: { bg: '#F472B6', ink: '#111111' },
+            gradient: { bg: 'linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%)', ink: '#FFFFFF' }
           };
       const accent = accentPalettes[cfg.accent_color] || (isApple ? accentPalettes.blue : accentPalettes.yellow);
 

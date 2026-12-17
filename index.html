@@ -54,7 +54,15 @@
           <svg class="ui-icon ui-icon-sm fav-star-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
           (<span id="countFav">0</span>)
         </button>
-        <select id="folderFilterSelect" class="folder-filter-select"></select>
+        <div class="jk-dropdown folder-filter-dropdown" id="folderFilterDropdown" data-dropdown-type="folderFilter">
+          <button type="button" class="jk-dropdown-btn" id="folderFilterBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span class="jk-dd-label" id="folderFilterLabel">Tất cả nhóm</span>
+            <span class="jk-dd-caret" aria-hidden="true">
+              <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+          <div class="jk-dropdown-menu" id="folderFilterMenu" role="listbox" aria-label="Group filter"></div>
+        </div>
       </div>
 
       <!-- Clickable Sortable Column Headers: Group | Title | Shortcut -->
@@ -211,7 +219,15 @@
           </div>
           <div class="meta-field">
             <span data-i18n="folderLabel">Nhóm:</span>
-            <select id="editFolder" class="folder-select"></select>
+            <div class="jk-dropdown edit-folder-dropdown" id="editFolderDropdown" data-dropdown-type="editFolder">
+              <button type="button" class="jk-dropdown-btn" id="editFolderBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-label" id="editFolderLabel">Chưa phân nhóm</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu" id="editFolderMenu" role="listbox" aria-label="Snippet group"></div>
+            </div>
           </div>
         </div>
         <div class="shortcut-error-bar" id="shortcutError" role="alert"></div>
@@ -596,6 +612,14 @@
                 <span class="accent-dot" style="background: #2B2A27;"></span>
                 <span data-i18n="accentBlack">Đen</span>
               </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="pink" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: #F472B6;"></span>
+                <span data-i18n="accentPink">Hồng</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-opt="gradient" role="radio" aria-checked="false">
+                <span class="accent-dot" style="background: linear-gradient(135deg, #6366F1 0%, #EC4899 52%, #FB923C 100%);"></span>
+                <span data-i18n="accentGradient">Gradient</span>
+              </button>
             </div>
           </div>
 
@@ -643,14 +667,40 @@
               <div class="settings-row-label" data-i18n="settingDateFormatLabel">Định dạng ngày ({{date}})</div>
               <div class="settings-row-sub" data-i18n="settingDateFormatSub">Áp dụng khi bung biến {{date}}</div>
             </div>
-            <select id="dateFormatSelect" class="settings-select">
-              <option value="locale">Mặc định ngôn ngữ (vi/en)</option>
-              <option value="dd/mm/yyyy">DD/MM/YYYY (12/12/2026)</option>
-              <option value="mm/dd/yyyy">MM/DD/YYYY (12/12/2026)</option>
-              <option value="yyyy-mm-dd">YYYY-MM-DD (2026-12-12)</option>
-              <option value="dd-mm-yyyy">DD-MM-YYYY (12-12-2026)</option>
-              <option value="custom">Tùy chỉnh...</option>
-            </select>
+            <div class="jk-dropdown" id="dateFormatDropdown" data-dropdown-type="dateFmt">
+              <button type="button" class="jk-dropdown-btn" id="dateFormatDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-label" id="dateFormatLabel">Mặc định ngôn ngữ</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu align-right" id="dateFormatMenu" role="listbox" aria-label="Date format">
+                <button type="button" class="jk-dropdown-item" role="option" data-value="locale">
+                  <span class="jk-dd-item-left"><span data-i18n="dateFmtLocale">Theo ngôn ngữ hiện tại</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="dd/mm/yyyy">
+                  <span class="jk-dd-item-left"><span>DD/MM/YYYY (12/12/2026)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="mm/dd/yyyy">
+                  <span class="jk-dd-item-left"><span>MM/DD/YYYY (12/12/2026)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="yyyy-mm-dd">
+                  <span class="jk-dd-item-left"><span>YYYY-MM-DD (2026-12-12)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="dd-mm-yyyy">
+                  <span class="jk-dd-item-left"><span>DD-MM-YYYY (12-12-2026)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="custom">
+                  <span class="jk-dd-item-left"><span data-i18n="dateFmtCustom">Tùy chỉnh...</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="custom-fmt-wrap" id="customDateWrap">
             <input type="text" id="customDatePatternInput" class="custom-fmt-input" placeholder="DD/MM/YYYY" />
@@ -662,12 +712,32 @@
               <div class="settings-row-label" data-i18n="settingTimeFormatLabel">Định dạng giờ ({{time}})</div>
               <div class="settings-row-sub" data-i18n="settingTimeFormatSub">Áp dụng khi bung biến {{time}}</div>
             </div>
-            <select id="timeFormatSelect" class="settings-select">
-              <option value="24h">24 giờ (21:42)</option>
-              <option value="24h_sec">24 giờ có giây (21:42:00)</option>
-              <option value="12h">12 giờ AM/PM (09:42 PM)</option>
-              <option value="custom">Tùy chỉnh...</option>
-            </select>
+            <div class="jk-dropdown" id="timeFormatDropdown" data-dropdown-type="timeFmt">
+              <button type="button" class="jk-dropdown-btn" id="timeFormatDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="jk-dd-label" id="timeFormatLabel">24 giờ (21:42)</span>
+                <span class="jk-dd-caret" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+              </button>
+              <div class="jk-dropdown-menu align-right" id="timeFormatMenu" role="listbox" aria-label="Time format">
+                <button type="button" class="jk-dropdown-item" role="option" data-value="24h">
+                  <span class="jk-dd-item-left"><span data-i18n="timeFmt24h">24 giờ (21:42)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="24h_sec">
+                  <span class="jk-dd-item-left"><span data-i18n="timeFmt24hSec">24 giờ có giây (21:42:00)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="12h">
+                  <span class="jk-dd-item-left"><span data-i18n="timeFmt12h">12 giờ AM/PM (09:42 PM)</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="jk-dropdown-item" role="option" data-value="custom">
+                  <span class="jk-dd-item-left"><span data-i18n="timeFmtCustom">Tùy chỉnh...</span></span>
+                  <span class="jk-dd-check" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
           </div>
           <div class="custom-fmt-wrap" id="customTimeWrap">
             <input type="text" id="customTimePatternInput" class="custom-fmt-input" placeholder="HH:mm" />

@@ -14,6 +14,8 @@ import os
 import secrets
 import sys
 import threading
+import tkinter as tk
+from tkinter import filedialog
 import urllib.parse
 import winreg
 from pathlib import Path
@@ -49,7 +51,7 @@ class DesktopStateStore:
         self._state_path = data_dir / "state.json"
         self._prefs_path = data_dir / "desktop_prefs.json"
         self._state: Optional[dict] = None
-        self._prefs: dict = {"skip_browsers": True}
+        self._prefs: dict = {"pause_in_browsers": False}
         self._load()
 
     def _load(self) -> None:
@@ -118,6 +120,33 @@ def set_autostart(enabled: bool) -> None:
         pass
 
 
+def show_save_json_dialog(default_filename: str, content: str) -> dict:
+    """Open a native Windows Save File dialog and write the JSON backup."""
+    safe_name = os.path.basename(default_filename or "slashfastkey-backup.json")
+    if not safe_name.lower().endswith(".json"):
+        safe_name += ".json"
+
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    try:
+        save_path = filedialog.asksaveasfilename(
+            parent=root,
+            title="Export SlashFastKey JSON",
+            initialfile=safe_name,
+            defaultextension=".json",
+            filetypes=[("JSON Files", "*.json"), ("All Files", "*.*")],
+        )
+    finally:
+        root.destroy()
+
+    if not save_path:
+        return {"ok": False, "cancelled": True}
+
+    Path(save_path).write_text(content, encoding="utf-8")
+    return {"ok": True, "cancelled": False, "path": save_path}
+
+
 def create_http_handler(root_dir: Path, store: DesktopStateStore, session_token: str):
     class SFKRequestHandler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
@@ -174,6 +203,32 @@ def create_http_handler(root_dir: Path, store: DesktopStateStore, session_token:
                 self.end_headers()
                 self.wfile.write(resp)
                 return
+
+            if parsed.path == "/__sfk_desktop/export":
+                if not self._is_authorized():
+                    self.send_error(403)
+                    return
+                length = int(self.headers.get("Content-Length", "0"))
+                if length > 20 * 1024 * 1024:
+                    self.send_error(413)
+                    return
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                    filename = body.get("filename", "slashfastkey-backup.json")
+                    content = body.get("content", "{}")
+                    result = show_save_json_dialog(filename, content)
+                    resp = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                except Exception as exc:
+                    resp = json.dumps({"ok": False, "error": str(exc)}).encode("utf-8")
+                    self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(resp)))
+                self.end_headers()
+                self.wfile.write(resp)
+                return
+
             self.send_error(404)
 
     return SFKRequestHandler
@@ -193,10 +248,10 @@ def main() -> None:
     server_thread = threading.Thread(target=server.serve_forever, name="SFK-LocalServer", daemon=True)
     server_thread.start()
 
-    # 2. Start system-wide Win32 keyboard expander
+    # 2. Start system-wide Win32 keyboard expander (enabled on ALL apps including Chrome & Edge by default)
     expander = Win32Expander(
         state_provider=store.get_state,
-        skip_browsers=bool(store.get_pref("skip_browsers", True)),
+        skip_browsers=bool(store.get_pref("pause_in_browsers", False)),
     )
     expander.start()
 
@@ -236,7 +291,7 @@ def main() -> None:
     def toggle_skip_browsers(icon, item):
         new_val = not expander.skip_browsers
         expander.set_skip_browsers(new_val)
-        store.set_pref("skip_browsers", new_val)
+        store.set_pref("pause_in_browsers", new_val)
 
     def toggle_autostart(icon, item):
         set_autostart(not is_autostart_enabled())
@@ -267,7 +322,7 @@ def main() -> None:
                 checked=lambda item: expander.enabled,
             ),
             pystray.MenuItem(
-                "Skip Browsers (avoid Extension conflict)",
+                "Pause in Browsers (use Extension instead)",
                 toggle_skip_browsers,
                 checked=lambda item: expander.skip_browsers,
             ),
